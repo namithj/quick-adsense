@@ -41,3 +41,8 @@ node scripts/upgrade-regression.mjs --from 2.11.0 --to /tmp/qa-build/quick-adsen
 The old release is cached in `.cache/upgrade-regression/`. The full run takes
 about 12 minutes; `--expect-fail` inverts the exit code (used to prove the check
 can fail). Base configs and anonymous visitors only; no variants.
+
+In CI it runs on pull requests that change shipped code (`includes/`, `assets/`,
+`quick-adsense.php`, the user configs or this script), split into four parallel
+jobs. The **Upgrade-path gate** check passes when they pass or were skipped; make
+it a required check for `main`. It does not run on pushes to `main` or on tags.

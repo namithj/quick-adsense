@@ -173,9 +173,52 @@ jobs:
           ZIP="$(find "${RUNNER_TEMP}/dist" -name 'quick-adsense-*.zip' | head -n 1)"
           node scripts/test-playground.mjs --wporg "${ZIP}"
 
-  upgrade-path:
-    name: Upgrade-path regression
+  # Upgrade-path regression: the previous wordpress.org release is installed in
+  # Playground and replaced by this build, for every user config. It runs on pull
+  # requests that change shipped code (and by hand), not on pushes to main or on
+  # tags: the release builds from the same code the merged PR tested.
+  upgrade-path-scope:
+    name: Upgrade-path scope
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Does this change ship plugin code?
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ "${EVENT}" != "pull_request" ]]; then
+            echo "code=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          if git diff --name-only "${BASE_SHA}" HEAD | grep -qE '^(includes/|assets/|quick-adsense\.php$|uninstall\.php$|bin/build-release\.sh$|\.distignore$|scripts/upgrade-regression\.mjs$|tests/user-configs/|\.github/workflows/tests\.yml$)'; then
+            echo "code=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "code=false" >> "${GITHUB_OUTPUT}"
+            echo "::notice::No shipped plugin code changed; the upgrade-path regression is skipped."
+          fi
+
+  upgrade-path:
+    name: Upgrade-path regression (configs ${{ matrix.label }})
+    needs: upgrade-path-scope
+    if: needs.upgrade-path-scope.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: '01-05', configs: '01,02,03,04,05' }
+          - { label: '06-10', configs: '06,07,08,09,10' }
+          - { label: '11-15', configs: '11,12,13,14,15' }
+          - { label: '16-20', configs: '16,17,18,19,20' }
 
     steps:
       - name: Checkout
@@ -186,16 +229,43 @@ jobs:
         with:
           node-version: 22
 
-      # Latest published release -> this branch's build, across the 20 user
-      # configs, so an upgrade regression shows up before tagging.
       - name: Build release zip
         run: bash bin/build-release.sh "${RUNNER_TEMP}/dist"
 
       - name: Upgrade-path regression
+        env:
+          CONFIGS: ${{ matrix.configs }}
         run: |
           PREVIOUS="$(curl -fsSL 'https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&slug=quick-adsense' | jq -r '.version')"
+          if [[ -z "${PREVIOUS}" || "${PREVIOUS}" == "null" ]]; then
+            echo "::error::Could not read the latest published version from the wordpress.org API"
+            exit 1
+          fi
           ZIP="$(find "${RUNNER_TEMP}/dist" -name 'quick-adsense-*.zip' | head -n 1)"
-          node scripts/upgrade-regression.mjs --from "${PREVIOUS}" --to "${ZIP}"
+          node scripts/upgrade-regression.mjs --from "${PREVIOUS}" --to "${ZIP}" --configs "${CONFIGS}"
+
+  # One stable check name to mark as required in branch protection. It passes
+  # when the shards pass or were skipped because no shipped code changed.
+  upgrade-path-gate:
+    name: Upgrade-path gate
+    if: always() && github.event_name != 'push'
+    needs: [upgrade-path-scope, upgrade-path]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the upgrade-path result
+        env:
+          SCOPE: ${{ needs.upgrade-path-scope.result }}
+          RESULT: ${{ needs.upgrade-path.result }}
+        run: |
+          echo "scope: ${SCOPE}, regression: ${RESULT}"
+          if [[ "${SCOPE}" != "success" ]]; then
+            echo "::error::The upgrade-path scope check did not succeed."
+            exit 1
+          fi
+          if [[ "${RESULT}" != "success" && "${RESULT}" != "skipped" ]]; then
+            echo "::error::The upgrade-path regression failed (${RESULT})."
+            exit 1
+          fi
 
   e2e:
     name: Playwright e2e (Playground)

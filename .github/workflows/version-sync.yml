@@ -38,6 +38,10 @@ on:
       changed:
         description: 'Whether any file needed updating'
         value: ${{ jobs.sync.outputs.changed }}
+    secrets:
+      VERSION_SYNC_DEPLOY_KEY:
+        description: 'Private SSH deploy key with write access; main protection lets deploy keys bypass it'
+        required: false
   workflow_dispatch:
     inputs:
       version:
@@ -78,6 +82,7 @@ jobs:
           RAW_VERSION: ${{ inputs.version }}
           TAG: ${{ inputs.tag }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DEPLOY_KEY: ${{ secrets.VERSION_SYNC_DEPLOY_KEY }}
         run: |
           set -euo pipefail
 
@@ -127,9 +132,39 @@ jobs:
 
           # Only fast-forward the default branch when the tag was cut from its
           # tip; otherwise the push would drag unrelated history into it.
-          if [[ -z "${TAG}" || "${TAG_SHA}" == "${BRANCH_SHA}" ]]; then
+          # A protected default branch rejects this push. That is not fatal for
+          # a tag: the tag already carries the synced version, so the release
+          # goes on. Bump the version in the release pull request instead
+          # (bin/set-version.sh), and this step has nothing to push.
+          # The branch push uses the deploy key when it is configured: main's
+          # ruleset lets deploy keys bypass it, and GitHub Actions cannot be
+          # added there. Only this push uses the key. The tag above is moved with
+          # the workflow token on purpose: a push made with a deploy key starts
+          # workflows, and a tag push would start this release a second time.
+          push_branch() {
+            if [[ -n "${DEPLOY_KEY}" ]]; then
+              local key_file
+              key_file="$(mktemp)"
+              printf '%s\n' "${DEPLOY_KEY}" > "${key_file}"
+              chmod 600 "${key_file}"
+              GIT_SSH_COMMAND="ssh -i ${key_file} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null" \
+                git push "git@github.com:${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${DEFAULT_BRANCH}"
+              local status=$?
+              rm -f "${key_file}"
+              return ${status}
+            fi
             git push origin "HEAD:refs/heads/${DEFAULT_BRANCH}"
-            echo "Pushed the version commit to ${DEFAULT_BRANCH}."
+          }
+
+          if [[ -z "${TAG}" || "${TAG_SHA}" == "${BRANCH_SHA}" ]]; then
+            if push_branch; then
+              echo "Pushed the version commit to ${DEFAULT_BRANCH}."
+            elif [[ -n "${TAG}" ]]; then
+              echo "::warning::${DEFAULT_BRANCH} rejected the version commit (protected branch). ${TAG} carries version ${VERSION}; bring ${DEFAULT_BRANCH} to ${VERSION} with a pull request that runs bin/set-version.sh ${VERSION}."
+            else
+              echo "${DEFAULT_BRANCH} rejected the version commit." >&2
+              exit 1
+            fi
           else
             echo "::notice::Tag ${TAG} was not at the tip of ${DEFAULT_BRANCH}; the branch was left unchanged."
           fi

@@ -14,6 +14,13 @@ name: Release
 # Every artifact therefore carries the tagged version, because the zips are
 # built from the synced commit rather than from the tag as pushed.
 #
+# main is protected by a ruleset (pull requests and the "Upgrade-path gate"
+# check) that deploy keys may bypass. version-sync pushes the version commit to
+# main with the VERSION_SYNC_DEPLOY_KEY secret (a write deploy key). If that push
+# is rejected (no key, or the bypass removed), the release still goes out from
+# the tag and version-sync warns that main needs the bump: run
+# `bash bin/set-version.sh 2.9.2` in a pull request.
+#
 # Publishing to WordPress.org is deliberately NOT part of this pipeline: SVN is
 # a release repository and a push there is public and awkward to undo, so it is
 # run by hand from deploy.yml. Nothing is lost by doing so — deploy.yml checks
@@ -47,6 +54,8 @@ jobs:
       # `inputs` is empty for a tag push, so this resolves to the pushed tag.
       version: ${{ inputs.tag || github.ref_name }}
       tag: ${{ inputs.tag || github.ref_name }}
+    secrets:
+      VERSION_SYNC_DEPLOY_KEY: ${{ secrets.VERSION_SYNC_DEPLOY_KEY }}
 
   build:
     name: Build and publish release
@@ -108,22 +117,8 @@ jobs:
           cp "${ZIP}" "${RUNNER_TEMP}/${SLUG}.zip"
           echo "Release asset: ${RUNNER_TEMP}/${SLUG}.zip (built from ${ZIP##*/})"
 
-      # Installs the latest published release, applies each of the 20 user
-      # configs, swaps in this build and compares the front end and the stored
-      # options. A failure blocks the release (no continue-on-error).
-      - name: Upgrade-path regression (latest release -> this build)
-        shell: bash
-        run: |
-          PREVIOUS="$(curl -fsSL "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&slug=${SLUG}" | jq -r '.version')"
-          if [[ -z "${PREVIOUS}" || "${PREVIOUS}" == "null" ]]; then
-            echo "::error::Could not read the latest published version from the wordpress.org API"
-            exit 1
-          fi
-          if [[ "${PREVIOUS}" == "${VERSION}" ]]; then
-            echo "::notice::${VERSION} is already published on wordpress.org; skipping the upgrade-path regression"
-            exit 0
-          fi
-          node scripts/upgrade-regression.mjs --from "${PREVIOUS}" --to "${RUNNER_TEMP}/${SLUG}.zip"
+      # The upgrade-path regression is not repeated here: it runs on the pull
+      # request that brought this code to main (tests.yml, "Upgrade-path gate").
 
       - name: Build Playground bundle
         run: bash bin/build-playground-bundle.sh "${RUNNER_TEMP}/${SLUG}.zip" "${RUNNER_TEMP}/${SLUG}-playground.zip"
