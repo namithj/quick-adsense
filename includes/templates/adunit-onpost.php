@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $quick_adsense_adunit_index = quick_adsense_get_value( $quick_adsense_template_args, 'adunit_index' );
 ?>
 <div id="quick_adsense_onpost_adunits_control_<?php echo esc_attr( $quick_adsense_adunit_index ); ?>" class="quick_adsense_onpost_adunits_control_wrapper">
-	<div class="quick_adsense_onpost_adunits_label">Ads<?php echo esc_attr( $quick_adsense_adunit_index ); ?></div>
+	<label class="quick_adsense_onpost_adunits_label" for="quick_adsense_settings_onpost_ad_<?php echo esc_attr( $quick_adsense_adunit_index ); ?>_content">Ads<?php echo esc_attr( $quick_adsense_adunit_index ); ?></label>
 	<div class="quick_adsense_onpost_adunits_control">
 		<?php
 		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -19,12 +19,13 @@ $quick_adsense_adunit_index = quick_adsense_get_value( $quick_adsense_template_a
 			null,
 			'input',
 			'display: block; margin: 0 0 10px 0',
-			__( 'Enter Code', 'quick-adsense' )
+			__( 'Enter Code', 'quick-adsense' ),
+			[ 'describedby' => 'quick_adsense_onpost_codes_help' ]
 		);
 		// phpcs:enable
 		?>
 		<p class="quick_adsense_onpost_adunits_styling_controls">
-			<?php esc_html_e( 'Alignment', 'quick-adsense' ); ?>
+			<label for="quick_adsense_settings_onpost_ad_<?php echo esc_attr( $quick_adsense_adunit_index ); ?>_alignment"><?php esc_html_e( 'Alignment', 'quick-adsense' ); ?></label>
 			<?php
 			echo wp_kses(
 				quickadsense_get_control(
@@ -37,10 +38,10 @@ $quick_adsense_adunit_index = quick_adsense_get_value( $quick_adsense_template_a
 					'input',
 					'margin: -2px 20px 0 10px;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
-			<wbr /><?php esc_html_e( 'margin', 'quick-adsense' ); ?>
+			<wbr /><label for="quick_adsense_settings_onpost_ad_<?php echo esc_attr( $quick_adsense_adunit_index ); ?>_margin"><?php esc_html_e( 'margin', 'quick-adsense' ); ?></label>
 			<?php
 			echo wp_kses(
 				quickadsense_get_control(
@@ -51,12 +52,14 @@ $quick_adsense_adunit_index = quick_adsense_get_value( $quick_adsense_template_a
 					quick_adsense_get_value( $quick_adsense_template_args, 'onpost_ad_' . $quick_adsense_adunit_index . '_margin' ),
 					null,
 					'input',
-					'margin: -2px 10px 0 10px; width: 52px;'
+					'margin: -2px 10px 0 10px; width: 52px;',
+					'',
+					[ 'describedby' => 'quick_adsense_onpost_ad_' . $quick_adsense_adunit_index . '_margin_unit' ]
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
-			px
+			<span id="quick_adsense_onpost_ad_<?php echo esc_attr( $quick_adsense_adunit_index ); ?>_margin_unit">px</span>
 		</p>
 		<?php
 		// Admin-only block: its stats buttons need <button>, which the shared (front-end) list does not allow.

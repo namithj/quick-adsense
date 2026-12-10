@@ -377,7 +377,7 @@ add_filter( 'admin_body_class', 'quick_adsense_admin_body_class' );
  */
 function quick_adsense_admin_head_noscript_style() {
 	if ( current_user_can( 'manage_options' ) ) {
-		echo '<noscript><style>.qa-js-loading #quick_adsense_settings_tabs{display:flex}</style></noscript>' . "\n";
+		echo '<noscript><style>.qa-js-loading #quick_adsense_settings_tabs{display:flex}.qa-help-toggle{display:none}</style></noscript>' . "\n";
 	}
 }
 add_action( 'admin_head-toplevel_page_quick-adsense', 'quick_adsense_admin_head_noscript_style' );
@@ -424,7 +424,7 @@ function quick_adsense_register_settings_sections() {
 			function () use ( $settings ) {
 				echo wp_kses(
 					quick_adsense_load_file( 'templates/section-general.php', $settings ),
-					quick_adsense_get_allowed_html()
+					quick_adsense_get_allowed_admin_html()
 				);
 			},
 			'quick-adsense-general'

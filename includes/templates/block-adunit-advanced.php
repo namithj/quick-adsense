@@ -6,8 +6,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 $quick_adsense_adunit_index = quick_adsense_get_value( $quick_adsense_template_args, 'adunit_index' );
 $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_args, 'location' );
 ?>
-<p class="quick_adsense_<?php echo esc_attr( $quick_adsense_location ); ?>_adunits_device_controls">
-	<b><?php esc_html_e( 'Hide by Device Type:', 'quick-adsense' ); ?></b><br />
+<div class="qa-help-row">
+	<?php
+	echo wp_kses(
+		quick_adsense_get_help(
+			'targeting-' . $quick_adsense_location . '-' . $quick_adsense_adunit_index,
+			__( 'Targeting', 'quick-adsense' ),
+			[
+				__( 'Tick a box to hide this ad from those visitors. With nothing ticked the ad shows to everyone.', 'quick-adsense' ),
+			],
+			[
+				__( '<b>Device type</b> is detected from the visitor\'s browser (user agent), so it can be wrong. "Mobile" also covers tablets, and "Desktop" means neither mobile nor tablet.', 'quick-adsense' ),
+				__( '<b>Visitor source:</b> "Search Engine" means the visitor came from a known search engine, "Direct" means no referring site, and "Indirect" is any other referrer, including your own pages.', 'quick-adsense' ),
+				__( '<b>Visitor type:</b> bots and known or unknown browsers are guessed from the user agent. Guest and Logged-in use the visitor\'s WordPress login.', 'quick-adsense' ),
+				__( '<b>Countries:</b> select countries to show the ad only to visitors from them. The country comes from the visitor\'s IP address and the bundled GeoIP database, so it can be wrong or unknown behind proxies or CDNs, and the ad is hidden when the country cannot be found. Leave empty for all countries.', 'quick-adsense' ),
+			]
+		),
+		quick_adsense_get_allowed_admin_html()
+	);
+	?>
+</div>
+<fieldset class="qa-fieldset quick_adsense_<?php echo esc_attr( $quick_adsense_location ); ?>_adunits_device_controls">
+	<legend><b><?php esc_html_e( 'Hide by Device Type:', 'quick-adsense' ); ?></b></legend>
 	<?php
 	echo wp_kses(
 		quickadsense_get_control(
@@ -20,7 +40,7 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 0;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	echo wp_kses(
 		quickadsense_get_control(
@@ -33,7 +53,7 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 15px;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	echo wp_kses(
 		quickadsense_get_control(
@@ -46,12 +66,12 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 15px;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	?>
-</p>
-<p class="quick_adsense_<?php echo esc_attr( $quick_adsense_location ); ?>_adunits_device_controls">
-	<b><?php esc_html_e( 'Hide by Visitor Source:', 'quick-adsense' ); ?></b><br />
+</fieldset>
+<fieldset class="qa-fieldset quick_adsense_<?php echo esc_attr( $quick_adsense_location ); ?>_adunits_device_controls">
+	<legend><b><?php esc_html_e( 'Hide by Visitor Source:', 'quick-adsense' ); ?></b></legend>
 	<?php
 	echo wp_kses(
 		quickadsense_get_control(
@@ -64,7 +84,7 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 0;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	echo wp_kses(
 		quickadsense_get_control(
@@ -77,7 +97,7 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 15px;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	echo wp_kses(
 		quickadsense_get_control(
@@ -90,12 +110,12 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 15px;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	?>
-</p>
-<p class="quick_adsense_<?php echo esc_attr( $quick_adsense_location ); ?>_adunits_device_controls">
-	<b><?php esc_html_e( 'Hide by Visitor Type:', 'quick-adsense' ); ?></b><br />
+</fieldset>
+<fieldset class="qa-fieldset quick_adsense_<?php echo esc_attr( $quick_adsense_location ); ?>_adunits_device_controls">
+	<legend><b><?php esc_html_e( 'Hide by Visitor Type:', 'quick-adsense' ); ?></b></legend>
 	<?php
 	echo wp_kses(
 		quickadsense_get_control(
@@ -108,7 +128,7 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 0;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	echo wp_kses(
 		quickadsense_get_control(
@@ -121,7 +141,7 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 15px;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	echo wp_kses(
 		quickadsense_get_control(
@@ -134,7 +154,7 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 15px;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	?>
 	<br />
@@ -150,7 +170,7 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 0;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	echo wp_kses(
 		quickadsense_get_control(
@@ -163,12 +183,12 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 15px;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	?>
-</p>
+</fieldset>
 <p class="quick_adsense_<?php echo esc_attr( $quick_adsense_location ); ?>_adunits_device_controls">
-	<b><?php esc_html_e( 'Limit by Visitor Countries:', 'quick-adsense' ); ?></b><br />
+	<label for="quick_adsense_settings_<?php echo esc_attr( $quick_adsense_location . '_ad_' . $quick_adsense_adunit_index ); ?>_limit_visitor_country"><b><?php esc_html_e( 'Limit by Visitor Countries:', 'quick-adsense' ); ?></b></label><br />
 	<?php
 	echo wp_kses(
 		quickadsense_get_control(
@@ -179,7 +199,7 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			quick_adsense_get_value( $quick_adsense_template_args, $quick_adsense_location . '_ad_' . $quick_adsense_adunit_index . '_limit_visitor_country' ),
 			quick_adsense_get_countries()
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	?>
 </p>
@@ -197,7 +217,7 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 			'input',
 			'margin: -1px 5px 0 0;'
 		),
-		quick_adsense_get_allowed_html()
+		quick_adsense_get_allowed_admin_html()
 	);
 	?>
 </p>

@@ -133,25 +133,51 @@ jQuery(document).ready(function () {
 	quick_adsense_settings_disable_positionad_quicktag_buttons();
 	quick_adsense_settings_onpost_enable_global_style();
 
-	jQuery('#quick_adsense_onpost_content_adunits_showall_button').click(function () {
+	// "Show All" accordions: real buttons, so they are reachable and operable with the keyboard.
+	function quick_adsense_setup_showall(buttonSelector, wrapperSelector) {
+		jQuery(buttonSelector).on('click', function () {
+			var button = jQuery(this);
+			var expanding = 'true' !== button.attr('aria-expanded');
+			var icon = expanding ? 'up' : 'down';
+			var label = expanding ? quick_adsense_i18n.__('Show Less', 'quick-adsense') : quick_adsense_i18n.__('Show All', 'quick-adsense');
+			if (expanding) {
+				jQuery(wrapperSelector).slideDown();
+			} else {
+				jQuery(wrapperSelector).slideUp();
+			}
+			button.attr('aria-expanded', expanding ? 'true' : 'false').data('expanded', expanding).html('<span class="dashicons dashicons-arrow-' + icon + '" aria-hidden="true"></span> <b></b>').find('b').text(label);
+		});
+	}
+	quick_adsense_setup_showall('#quick_adsense_onpost_content_adunits_showall_button', '#quick_adsense_onpost_content_adunits_all_wrapper');
+	quick_adsense_setup_showall('#quick_adsense_widget_adunits_showall_button', '#quick_adsense_widget_adunits_all_wrapper');
+
+	// Inline "?" help disclosures. Without JavaScript the panels stay visible, so hide them here.
+	jQuery('.qa-help').attr('hidden', 'hidden');
+	jQuery(document).on('click', '.qa-help-toggle', function () {
 		var button = jQuery(this);
-		if (!button.data('expanded')) {
-			jQuery('#quick_adsense_onpost_content_adunits_all_wrapper').slideDown();
-			button.data('expanded', true).html('<span class="dashicons dashicons-arrow-up"></span> <b></b>').find('b').text(quick_adsense_i18n.__('Show Less', 'quick-adsense'));
+		var panel = jQuery('#' + button.attr('aria-controls'));
+		var opening = 'true' !== button.attr('aria-expanded');
+		button.attr('aria-expanded', opening ? 'true' : 'false');
+		if (opening) {
+			panel.removeAttr('hidden');
 		} else {
-			jQuery('#quick_adsense_onpost_content_adunits_all_wrapper').slideUp();
-			button.data('expanded', false).html('<span class="dashicons dashicons-arrow-down"></span> <b></b>').find('b').text(quick_adsense_i18n.__('Show All', 'quick-adsense'));
+			panel.attr('hidden', 'hidden');
 		}
 	});
-
-	jQuery('#quick_adsense_widget_adunits_showall_button').click(function () {
-		var button = jQuery(this);
-		if (!button.data('expanded')) {
-			jQuery('#quick_adsense_widget_adunits_all_wrapper').slideDown();
-			button.data('expanded', true).html('<span class="dashicons dashicons-arrow-up"></span> <b></b>').find('b').text(quick_adsense_i18n.__('Show Less', 'quick-adsense'));
-		} else {
-			jQuery('#quick_adsense_widget_adunits_all_wrapper').slideUp();
-			button.data('expanded', false).html('<span class="dashicons dashicons-arrow-down"></span> <b></b>').find('b').text(quick_adsense_i18n.__('Show All', 'quick-adsense'));
+	jQuery(document).on('keydown', function (event) {
+		if ('Escape' !== event.key) {
+			return;
+		}
+		var target = jQuery(event.target);
+		var button = target.closest('.qa-help-toggle');
+		if (!button.length) {
+			var panel = target.closest('.qa-help');
+			button = panel.length ? jQuery('.qa-help-toggle[aria-controls="' + panel.attr('id') + '"]') : button;
+		}
+		if (button.length && 'true' === button.attr('aria-expanded')) {
+			button.attr('aria-expanded', 'false').trigger('focus');
+			jQuery('#' + button.attr('aria-controls')).attr('hidden', 'hidden');
+			event.preventDefault();
 		}
 	});
 

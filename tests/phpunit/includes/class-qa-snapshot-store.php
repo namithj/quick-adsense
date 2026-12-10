@@ -148,7 +148,10 @@ class QA_Snapshot_Store {
 	 * 2. The newline core used to put before inline script data, which shows up
 	 *    as a blank line right after a "== name ==" section header.
 	 *
-	 * Neither is visitor-visible and neither is produced by the plugin. Nothing
+	 * Neither is visitor-visible. The first comes from core's wp_kses() (7.2
+	 * writes attributes alphabetically), applied by the widget to the theme's
+	 * wrapper; the second is in core's stored inline-script data only, which core
+	 * trims when printing. Decision recorded in the R03 plan, section 8. Nothing
 	 * else is normalised.
 	 *
 	 * @param string $text Snapshot or actual text.

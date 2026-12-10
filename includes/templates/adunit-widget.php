@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $quick_adsense_adunit_index = quick_adsense_get_value( $quick_adsense_template_args, 'adunit_index' );
 ?>
 <div id="quick_adsense_widget_adunits_control_<?php echo esc_attr( $quick_adsense_adunit_index ); ?>" class="quick_adsense_widget_adunits_control_wrapper">
-	<div class="quick_adsense_widget_adunits_label">AdsWidget<?php echo esc_attr( $quick_adsense_adunit_index ); ?></div>
+	<label class="quick_adsense_widget_adunits_label" for="quick_adsense_settings_widget_ad_<?php echo esc_attr( $quick_adsense_adunit_index ); ?>_content">AdsWidget<?php echo esc_attr( $quick_adsense_adunit_index ); ?></label>
 	<div class="quick_adsense_widget_adunits_control">
 		<?php
 		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -19,7 +19,8 @@ $quick_adsense_adunit_index = quick_adsense_get_value( $quick_adsense_template_a
 			null,
 			'input',
 			'display: block; margin: 0 0 10px 0;',
-			__( 'Enter Code', 'quick-adsense' )
+			__( 'Enter Code', 'quick-adsense' ),
+			[ 'describedby' => 'quick_adsense_widget_codes_help' ]
 		);
 		// phpcs:enable
 		?>

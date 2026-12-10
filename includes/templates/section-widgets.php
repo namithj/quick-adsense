@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</span>
 	</div>
 	<div class="clear"></div>
-	<p><?php esc_html_e( 'Paste up to 10 Ads codes on Sidebar Widget. Ads codes provided must not be identical, repeated codes may result the Ads not being display correctly. Ads will never displays more than once in a page.', 'quick-adsense' ); ?></p>
+	<p id="quick_adsense_widget_codes_help"><?php esc_html_e( 'Paste up to 10 Ads codes on Sidebar Widget. Ads codes provided must not be identical, repeated codes may result the Ads not being display correctly. Ads will never displays more than once in a page.', 'quick-adsense' ); ?></p>
 </div>
 
 <div id="quick_adsense_widget_controls_wrapper">
@@ -37,11 +37,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -3px 10px 0 0;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
-			<span><?php esc_html_e( 'Use for all', 'quick-adsense' ); ?></span>
-			<wbr /><?php esc_html_e( 'Alignment', 'quick-adsense' ); ?>
+			<span><label for="quick_adsense_settings_widget_enable_global_style"><?php esc_html_e( 'Use for all', 'quick-adsense' ); ?></label></span>
+			<wbr /><label for="quick_adsense_settings_widget_global_alignment"><?php esc_html_e( 'Alignment', 'quick-adsense' ); ?></label>
 			<?php
 			echo wp_kses(
 				quickadsense_get_control(
@@ -54,10 +54,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -6px 20px 0 10px; width: 73px;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
-			<wbr /><?php esc_html_e( 'margin', 'quick-adsense' ); ?>
+			<wbr /><label for="quick_adsense_settings_widget_global_margin"><?php esc_html_e( 'margin', 'quick-adsense' ); ?></label>
 			<?php
 			echo wp_kses(
 				quickadsense_get_control(
@@ -68,12 +68,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 					quick_adsense_get_value( $quick_adsense_template_args, 'widget_global_margin' ),
 					null,
 					'input',
-					'margin: -1px 10px 0 10px; width: 62px;'
+					'margin: -1px 10px 0 10px; width: 62px;',
+					'',
+					[ 'describedby' => 'quick_adsense_widget_global_margin_unit' ]
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
-			px
+			<span id="quick_adsense_widget_global_margin_unit">px</span>
 		</p>
 	</div>
 
@@ -100,6 +102,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 			}
 			?>
 		</div>
-		<a id="quick_adsense_widget_adunits_showall_button" class="input button-secondary"><span class="dashicons dashicons-arrow-down"></span> <b><?php esc_html_e( 'Show All', 'quick-adsense' ); ?></b></a>
+		<button type="button" id="quick_adsense_widget_adunits_showall_button" class="input button-secondary" aria-expanded="false" aria-controls="quick_adsense_widget_adunits_all_wrapper"><span class="dashicons dashicons-arrow-down" aria-hidden="true"></span> <b><?php esc_html_e( 'Show All', 'quick-adsense' ); ?></b></button>
 	</div>
 </div>

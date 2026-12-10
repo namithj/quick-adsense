@@ -7,6 +7,7 @@
     "wporg-assets": "playwright test --config=playwright.wporg.config.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
     "@wp-playground/cli": "3.1.66"
   }
