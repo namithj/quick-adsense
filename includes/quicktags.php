@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action(
 	'admin_enqueue_scripts',
 	function () {
-		$settings = get_option( 'quick_adsense_settings' );
+		$settings = \QuickAdsense\Settings::get();
 		if ( isset( $settings['enable_quicktag_buttons'] ) && ( $settings['enable_quicktag_buttons'] ) ) {
 			$args = [
 				'active_ads'         => [],

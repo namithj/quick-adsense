@@ -27,6 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'QUICK_ADSENSE_VERSION', '2.11.0' );
 
 require_once __DIR__ . '/includes/loader.php';
+require_once __DIR__ . '/includes/class-settings.php';
 require_once __DIR__ . '/includes/countries.php';
 require_once __DIR__ . '/includes/defaults.php';
 require_once __DIR__ . '/includes/controls.php';

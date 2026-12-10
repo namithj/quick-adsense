@@ -58,7 +58,7 @@ class Snapshots {
 			'plugin_version'   => QUICK_ADSENSE_VERSION,
 			'created_at'       => gmdate( 'Y-m-d H:i:s' ),
 			'reason'           => $reason,
-			'settings'         => get_option( 'quick_adsense_settings' ),
+			'settings'         => Settings::get(),
 			'widgets'          => self::collect_widgets(),
 			'widget_instances' => self::collect_instances(),
 			'notice_dismissed' => get_option( 'quick_adsense_adstxt_adsense_admin_notice_dismissed' ),
@@ -137,30 +137,13 @@ class Snapshots {
 	/**
 	 * Write the settings option exactly as given, bypassing the sanitizer.
 	 *
-	 * The sanitizer is attached on admin_init (C-2.3.3) and would turn '0'
-	 * switches on and drop unknown keys. It is detached for this single write.
+	 * Deprecated wrapper since 2.12.0; use Settings::replace().
 	 *
 	 * @param mixed $value The exact value to store.
 	 * @return bool True when the stored value equals $value afterwards.
 	 */
 	public static function write_settings( $value ) {
-		$filter   = 'sanitize_option_quick_adsense_settings';
-		$callback = 'quick_adsense_sanitize_settings';
-		$priority = has_filter( $filter, $callback );
-		if ( false !== $priority ) {
-			remove_filter( $filter, $callback, $priority );
-		}
-		try {
-			update_option( 'quick_adsense_settings', $value );
-		} finally {
-			if ( false !== $priority ) {
-				add_filter( $filter, $callback, $priority );
-			}
-		}
-		delete_transient( 'quick_adsense_adstxt_adsense_autocheck_content' );
-
-		// update_option() returns false for an unchanged value, so compare instead.
-		return serialize( get_option( 'quick_adsense_settings' ) ) === serialize( $value ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Byte comparison of stored values.
+		return Settings::write_raw( $value );
 	}
 
 	/**
@@ -183,7 +166,7 @@ class Snapshots {
 			return new \WP_Error( 'quick_adsense_backup_failed', __( 'The current settings could not be backed up, so nothing was restored.', 'quick-adsense' ) );
 		}
 
-		if ( ! self::write_settings( $payload['settings'] ) ) {
+		if ( true !== Settings::replace( $payload['settings'] ) ) {
 			return new \WP_Error( 'quick_adsense_restore_failed', __( 'The settings could not be written.', 'quick-adsense' ) );
 		}
 

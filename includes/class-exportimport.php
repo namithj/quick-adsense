@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * admin_post_* read the request, call a handler and then redirect.
  *
  * Import never goes through quick_adsense_sanitize_settings(): it validates with
- * quick_adsense_import_validate() and writes with Snapshots::write_settings().
+ * quick_adsense_import_validate() and writes with Settings::replace().
  */
 class ExportImport {
 	/**
@@ -43,7 +43,7 @@ class ExportImport {
 	 * @return array
 	 */
 	public static function build_export( $include_stats ) {
-		$settings = get_option( 'quick_adsense_settings' );
+		$settings = Settings::get();
 		$settings = is_array( $settings ) ? $settings : [];
 		$code     = quick_adsense_get_ad_code_fields();
 		foreach ( $code as $field ) {
@@ -304,7 +304,7 @@ class ExportImport {
 		if ( false === Snapshots::create( 'pre-import' ) ) {
 			return new \WP_Error( 'quick_adsense_backup_failed', __( 'The current settings could not be backed up, so nothing was imported.', 'quick-adsense' ) );
 		}
-		if ( ! Snapshots::write_settings( $pending['settings'] ) ) {
+		if ( ! is_array( $pending['settings'] ) || true !== Settings::replace( $pending['settings'] ) ) {
 			return new \WP_Error( 'quick_adsense_import_failed', __( 'The settings could not be written.', 'quick-adsense' ) );
 		}
 		if ( '1' === self::field( $request, 'import_widgets' ) && is_array( $pending['widgets'] ) ) {

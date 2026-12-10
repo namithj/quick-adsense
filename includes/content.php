@@ -13,7 +13,7 @@ $quick_adsense_begin_end     = 0;
 add_action(
 	'wp_head',
 	function () {
-		$settings = get_option( 'quick_adsense_settings' );
+		$settings = \QuickAdsense\Settings::get();
 		if ( isset( $settings['header_embed_code'] ) && ( '' !== $settings['header_embed_code'] ) ) {
 			quick_adsense_echo_ad_code( $settings['header_embed_code'] );
 		}
@@ -26,7 +26,7 @@ add_action(
 add_action(
 	'wp_footer',
 	function () {
-		$settings = get_option( 'quick_adsense_settings' );
+		$settings = \QuickAdsense\Settings::get();
 		if ( isset( $settings['footer_embed_code'] ) && ( '' !== $settings['footer_embed_code'] ) ) {
 			quick_adsense_echo_ad_code( $settings['footer_embed_code'] );
 		}
@@ -42,7 +42,7 @@ add_filter(
 		global $quick_adsense_ads_displayed;
 		global $quick_adsense_ads_id;
 		global $quick_adsense_begin_end;
-		$settings = get_option( 'quick_adsense_settings' );
+		$settings = \QuickAdsense\Settings::get();
 
 		if ( ! quick_adsense_postads_isactive( $settings, $content ) ) {
 			$content = quick_adsense_content_clean_tags( $content );
@@ -461,7 +461,7 @@ function quick_adsense_content_replace_ads( $content, $quicktag, $ad_index ) {
 	if ( strpos( $content, '<!--' . $quicktag . '-->' ) === false ) {
 		return $content;
 	}
-	$settings         = get_option( 'quick_adsense_settings' );
+	$settings         = \QuickAdsense\Settings::get();
 	$onpost_ad_styles = [
 		'',
 		'float: left; margin: %1$dpx %1$dpx %1$dpx 0;',
@@ -588,7 +588,7 @@ function quick_adsense_advanced_postads_isactive( $settings, $index ) {
  * @param integer $index The array index.
  */
 function quick_adsense_postads_update_impressions( $index ) {
-	$settings = get_option( 'quick_adsense_settings' );
+	$settings = \QuickAdsense\Settings::get();
 	if ( isset( $settings ) && isset( $settings[ 'onpost_ad_' . $index . '_enable_stats' ] ) ) {
 		$stats = get_option( 'quick_adsense_onpost_ad_' . $index . '_stats' );
 		if ( isset( $stats ) && is_array( $stats ) ) {
@@ -672,7 +672,7 @@ function quick_adsense_onpost_ad_click() {
 	if ( isset( $_POST['quick_adsense_nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['quick_adsense_nonce'] ), 'quick-adsense-stats' ) ) {
 		if ( isset( $_POST['quick_adsense_onpost_ad_index'] ) ) {
 			$index    = quick_adsense_validate_ad_index( sanitize_text_field( wp_unslash( $_POST['quick_adsense_onpost_ad_index'] ) ) );
-			$settings = get_option( 'quick_adsense_settings' );
+			$settings = \QuickAdsense\Settings::get();
 			if ( false !== $index && isset( $settings ) && isset( $settings[ 'onpost_ad_' . $index . '_enable_stats' ] ) ) {
 				$stats = get_option( 'quick_adsense_onpost_ad_' . $index . '_stats' );
 				if ( isset( $stats ) && is_array( $stats ) ) {

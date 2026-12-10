@@ -75,7 +75,7 @@ function quick_adsense_get_defaults() {
 add_action(
 	'init',
 	function () {
-		$settings = get_option( 'quick_adsense_settings' );
+		$settings = \QuickAdsense\Settings::get();
 		if ( isset( $settings ) && is_array( $settings ) ) {
 			// Existing 2.1+ User.
 			return;

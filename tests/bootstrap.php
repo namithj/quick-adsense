@@ -140,6 +140,7 @@ function sanitize_title( $title ) {
 }
 require_once dirname( __DIR__ ) . '/includes/controls.php';
 require_once dirname( __DIR__ ) . '/includes/loader.php';
+require_once dirname( __DIR__ ) . '/includes/class-settings.php';
 class Mobile_Detect {
 	public function isMobile() { return false; }
 	public function isTablet() { return false; }

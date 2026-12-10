@@ -24,7 +24,7 @@ class QuickAdsenseAdWidget extends WP_Widget {
 	 */
 	public function widget( $args, $instance ) {
 		$content  = get_the_content();
-		$settings = get_option( 'quick_adsense_settings' );
+		$settings = \QuickAdsense\Settings::get();
 		if ( ( strpos( $content, '<!--OffAds-->' ) === false ) && ( strpos( $content, '<!--OffWidget-->' ) === false ) && ! ( is_home() && ( $settings['disable_widgets_on_homepage'] ?? null ) ) ) {
 			$widget_index = str_replace( [ 'AdsWidget', ' (Quick Adsense)' ], '', $args['widget_name'] );
 			if ( isset( $settings[ 'widget_ad_' . $widget_index . '_content' ] ) && ( '' !== $settings[ 'widget_ad_' . $widget_index . '_content' ] ) ) {
@@ -62,7 +62,7 @@ class QuickAdsenseAdWidget extends WP_Widget {
 add_action(
 	'widgets_init',
 	function () {
-		$settings = get_option( 'quick_adsense_settings' );
+		$settings = \QuickAdsense\Settings::get();
 		for ( $i = 1; $i <= 10; $i++ ) {
 			if ( isset( $settings[ 'widget_ad_' . $i . '_content' ] ) && ( '' !== $settings[ 'widget_ad_' . $i . '_content' ] ) ) {
 				register_widget( new QuickAdsenseAdWidget( $i ) );

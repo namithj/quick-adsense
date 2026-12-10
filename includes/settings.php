@@ -78,7 +78,7 @@ function quick_adsense_sanitize_settings( $input ) {
 
 	$allowed         = quick_adsense_get_allowed_setting_fields();
 	$code_fields     = quick_adsense_get_ad_code_fields();
-	$existing        = get_option( 'quick_adsense_settings', [] );
+	$existing        = \QuickAdsense\Settings::get( [] );
 	$existing        = is_array( $existing ) ? $existing : [];
 	$may_update_code = current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
 	$sanitized       = [];
@@ -169,7 +169,7 @@ function quick_adsense_get_setting_range( $field ) {
  *
  * @param array $settings Decoded settings from an export file.
  * @return array {
- *     @type array $settings Validated settings, ready for Snapshots::write_settings().
+ *     @type array $settings Validated settings, ready for Settings::replace().
  *     @type array $report   List of entries with 'type' (unknown, clamped, converted, countries, dropped,
  *                           code_kept), 'key' and, for clamped and converted values, 'from' and 'to'.
  * }
@@ -177,7 +177,7 @@ function quick_adsense_get_setting_range( $field ) {
 function quick_adsense_import_validate( array $settings ) {
 	$allowed         = quick_adsense_get_allowed_setting_fields();
 	$code_fields     = quick_adsense_get_ad_code_fields();
-	$existing        = get_option( 'quick_adsense_settings', [] );
+	$existing        = \QuickAdsense\Settings::get( [] );
 	$existing        = is_array( $existing ) ? $existing : [];
 	$may_update_code = current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
 	$valid           = [];
@@ -407,7 +407,7 @@ add_action(
 					'sanitize_callback' => 'quick_adsense_sanitize_settings',
 				]
 			);
-			$settings = get_option( 'quick_adsense_settings' );
+			$settings = \QuickAdsense\Settings::get();
 			if ( false === $settings ) {
 				// A missing option row: start from an empty array instead of PHP's deprecated false-to-array conversion.
 				$settings = [];

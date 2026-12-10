@@ -121,7 +121,7 @@ function quick_adsense_adstxt_adsense_get_status() {
 function quick_adsense_adstxt_adsense_get_publisherids() {
 	$adsense_publisher_ids = [];
 
-	$settings = get_option( 'quick_adsense_settings' );
+	$settings = \QuickAdsense\Settings::get();
 	if ( isset( $settings ) && is_array( $settings ) ) {
 		for ( $i = 1; $i <= 10; $i++ ) {
 			if ( isset( $settings[ 'onpost_ad_' . $i . '_content' ] ) && ( '' !== $settings[ 'onpost_ad_' . $i . '_content' ] ) ) {
