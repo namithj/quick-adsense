@@ -5,7 +5,7 @@
  * Description: Free, lightweight ad manager: place AdSense or any ad code in posts, widgets, header & footer. No upsells.
  * Author: namithjawahar
  * Author URI: https://smartlogix.co.in/
- * Version: 2.11.0
+ * Version: 2.12.0
  * Requires at least: 6.7
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * bin/set-version.sh, which the release pipeline runs from the pushed tag.
  * Used to cache-bust the plugin's own admin assets.
  */
-define( 'QUICK_ADSENSE_VERSION', '2.11.0' );
+define( 'QUICK_ADSENSE_VERSION', '2.12.0' );
 
 require_once __DIR__ . '/includes/loader.php';
 require_once __DIR__ . '/includes/class-settings.php';

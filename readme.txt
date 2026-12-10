@@ -4,7 +4,7 @@ Tags: adsense, ads, ad manager, ads.txt, advertising
 Requires at least: 6.7
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.11.0
+Stable tag: 2.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
