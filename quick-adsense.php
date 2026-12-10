@@ -34,6 +34,7 @@ require_once __DIR__ . '/includes/controls.php';
 require_once __DIR__ . '/includes/settings.php';
 require_once __DIR__ . '/includes/widgets.php';
 require_once __DIR__ . '/includes/quicktags.php';
+require_once __DIR__ . '/includes/content-engine.php';
 require_once __DIR__ . '/includes/content.php';
 require_once __DIR__ . '/includes/adsense.php';
 require_once __DIR__ . '/includes/class-filehandler.php';

@@ -58,7 +58,7 @@ class Snapshots {
 			'plugin_version'   => QUICK_ADSENSE_VERSION,
 			'created_at'       => gmdate( 'Y-m-d H:i:s' ),
 			'reason'           => $reason,
-			'settings'         => Settings::get(),
+			'settings'         => Settings::get_raw(),
 			'widgets'          => self::collect_widgets(),
 			'widget_instances' => self::collect_instances(),
 			'notice_dismissed' => get_option( 'quick_adsense_adstxt_adsense_admin_notice_dismissed' ),

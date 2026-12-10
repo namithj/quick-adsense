@@ -251,6 +251,7 @@ try {
 const REQUIRED_PLUGIN_FILES = [
 	'quick-adsense/quick-adsense.php',
 	'quick-adsense/includes/loader.php',
+	'quick-adsense/includes/content-engine.php',
 	'quick-adsense/includes/vendor/MobileDetect/Mobile_Detect.php',
 	'quick-adsense/includes/vendor/GeoIP/GeoIPCountry.php',
 ];

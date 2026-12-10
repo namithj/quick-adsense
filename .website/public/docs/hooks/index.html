@@ -24,6 +24,7 @@
     <div class="reading-width">
       <nav aria-label="On this page" class="docs-nav">
         <a href="#rendering">Rendering and widgets</a>
+        <a href="#extend">Filters and actions for developers</a>
         <a href="#administration">Administration and storage</a>
       </nav>
       <section class="prose-section" aria-labelledby="rendering">
@@ -40,6 +41,87 @@
           <dt id="wp_enqueue_scripts"><code>wp_enqueue_scripts</code> <span>Action</span></dt>
           <dd>Loads the front-end script that records eligible ad clicks. See the <a href="/learn/stats/">local stats lesson</a>.</dd>
         </dl>
+      </section>
+      <section class="prose-section" aria-labelledby="extend">
+        <h2 id="extend">Filters and actions for developers</h2>
+        <p>Quick Adsense adds eight hooks of its own. With nothing hooked, each one returns its input unchanged, so a site that does not use them behaves exactly as before.</p>
+        <dl class="hook-list">
+          <dt id="quick_adsense_settings"><code>quick_adsense_settings</code> <span>Filter</span></dt>
+          <dd>
+            <p><code>apply_filters( 'quick_adsense_settings', $settings )</code>. Runs every time the front end reads the saved settings to render ads: post content, header and footer code, and widget output. <code>$settings</code> is normally an array; if the option is missing or damaged it keeps that raw shape, so check <code>is_array()</code>. Default: the saved settings, unchanged.</p>
+            <p>The filtered value is for rendering only. The settings screen, backups, export, import, migrations and every save read the stored value directly (<code>\QuickAdsense\Settings::get_raw()</code>), so a filter never ends up in the database.</p>
+<pre><code>add_filter( 'quick_adsense_settings', function ( $settings ) {
+	if ( is_array( $settings ) &amp;&amp; is_page( 'landing' ) ) {
+		$settings['max_ads_per_page'] = '1';
+	}
+	return $settings;
+} );</code></pre>
+          </dd>
+          <dt id="quick_adsense_show_post_ads"><code>quick_adsense_show_post_ads</code> <span>Filter</span></dt>
+          <dd>
+            <p><code>apply_filters( 'quick_adsense_show_post_ads', bool $show, $settings, string $content )</code>. Runs once per piece of content, after the page type, quicktag and logged-in checks. Return <code>false</code> to show no ads in this content; the quicktags are removed as usual. Default: the result of those checks.</p>
+<pre><code>add_filter( 'quick_adsense_show_post_ads', function ( $show, $settings, $content ) {
+	return $show &amp;&amp; ! has_tag( 'sponsored' );
+}, 10, 3 );</code></pre>
+          </dd>
+          <dt id="quick_adsense_show_ad"><code>quick_adsense_show_ad</code> <span>Filter</span></dt>
+          <dd>
+            <p><code>apply_filters( 'quick_adsense_show_ad', bool $show, int $index, $settings )</code>. Runs for each ad slot (1 to 10) that has code, when the list of available ads is built. Return <code>false</code> to leave that slot out. Default: the result of the device, visitor and country rules.</p>
+<pre><code>add_filter( 'quick_adsense_show_ad', function ( $show, $index ) {
+	return 2 === $index ? false : $show;
+}, 10, 2 );</code></pre>
+          </dd>
+          <dt id="quick_adsense_ad_html"><code>quick_adsense_ad_html</code> <span>Filter</span></dt>
+          <dd>
+            <p><code>apply_filters( 'quick_adsense_ad_html', string $html, string|int $index, string $code, string $style )</code>. Runs on the markup of one ad in the content: the wrapper <code>div</code> plus the ad code, just before it is put into the post. <code>$index</code> is a string from <code>'1'</code> to <code>'10'</code>, or the integer <code>100</code> for the empty wrapper. Default: the markup unchanged.</p>
+<pre><code>add_filter( 'quick_adsense_ad_html', function ( $html, $index ) {
+	return '1' === $index ? '&lt;p class="ad-label"&gt;Advertisement&lt;/p&gt;' . $html : $html;
+}, 10, 2 );</code></pre>
+          </dd>
+          <dt id="quick_adsense_widget_html"><code>quick_adsense_widget_html</code> <span>Filter</span></dt>
+          <dd>
+            <p><code>apply_filters( 'quick_adsense_widget_html', string $html, string $index )</code>. Runs on the ad code of a widget just before it is output, inside the widget's <code>before_widget</code> and <code>after_widget</code>. Default: the ad code unchanged.</p>
+<pre><code>add_filter( 'quick_adsense_widget_html', function ( $html, $index ) {
+	return $html . '&lt;!-- widget ' . $index . ' --&gt;';
+}, 10, 2 );</code></pre>
+          </dd>
+          <dt id="quick_adsense_header_code"><code>quick_adsense_header_code</code> <span>Filter</span></dt>
+          <dd>
+            <p><code>apply_filters( 'quick_adsense_header_code', string $code )</code>. Runs on <code>wp_head</code>. <code>$code</code> is the saved Header Embed Code, or an empty string. Nothing is output when the result is empty. Default: the saved code.</p>
+<pre><code>add_filter( 'quick_adsense_header_code', function ( $code ) {
+	return is_user_logged_in() ? '' : $code;
+} );</code></pre>
+          </dd>
+          <dt id="quick_adsense_footer_code"><code>quick_adsense_footer_code</code> <span>Filter</span></dt>
+          <dd>
+            <p><code>apply_filters( 'quick_adsense_footer_code', string $code )</code>. The same for the Footer Embed Code on <code>wp_footer</code>.</p>
+          </dd>
+          <dt id="quick_adsense_ad_rendered"><code>quick_adsense_ad_rendered</code> <span>Action</span></dt>
+          <dd>
+            <p><code>do_action( 'quick_adsense_ad_rendered', string|int $index, string $context )</code>. Fires once for each ad that is placed. <code>$context</code> is <code>'content'</code> when the ad is added to post content and <code>'widget'</code> when a widget outputs it. In content it fires where the ad is counted towards the maximum per page, including the empty wrapper (<code>$index</code> is the integer <code>100</code>). It does not fire for header or footer code.</p>
+<pre><code>add_action( 'quick_adsense_ad_rendered', function ( $index, $context ) {
+	do_action( 'my_ad_counter', $index, $context );
+}, 10, 2 );</code></pre>
+          </dd>
+        </dl>
+        <h3 id="unhook">Callbacks you can unhook</h3>
+        <p>Every callback is a named function, so <code>remove_action()</code> and <code>remove_filter()</code> work with the function name and the default priority (10).</p>
+        <ul>
+          <li><code>the_content</code>: <code>quick_adsense_filter_the_content</code></li>
+          <li><code>wp_head</code>: <code>quick_adsense_output_header_code</code></li>
+          <li><code>wp_footer</code>: <code>quick_adsense_output_footer_code</code></li>
+          <li><code>wp_enqueue_scripts</code>: <code>quick_adsense_enqueue_frontend_stats</code></li>
+          <li><code>widgets_init</code>: <code>quick_adsense_register_widgets</code></li>
+          <li><code>init</code>: <code>quick_adsense_run_legacy_migration</code></li>
+          <li><code>admin_init</code>: <code>quick_adsense_register_settings_sections</code></li>
+          <li><code>admin_menu</code>: <code>quick_adsense_register_admin_menu</code></li>
+          <li><code>admin_enqueue_scripts</code>: <code>quick_adsense_admin_enqueue_settings_assets</code>, <code>quick_adsense_enqueue_quicktag_assets</code>, <code>quick_adsense_adstxt_enqueue_notice_script</code></li>
+          <li><code>admin_body_class</code>: <code>quick_adsense_admin_body_class</code></li>
+          <li><code>admin_head-toplevel_page_quick-adsense</code>: <code>quick_adsense_admin_head_noscript_style</code></li>
+          <li><code>plugin_action_links_quick-adsense/quick-adsense.php</code>: <code>quick_adsense_add_settings_action_link</code></li>
+          <li><code>admin_notices</code>: <code>quick_adsense_adstxt_adsense_admin_notice</code></li>
+          <li>Ajax: <code>quick_adsense_onpost_ad_click</code>, <code>quick_adsense_ajax_get_stats_chart</code>, <code>quick_adsense_ajax_reset_stats</code>, <code>quick_adsense_ajax_adstxt_notice_dismiss</code>, <code>quick_adsense_ajax_adstxt_auto_update</code></li>
+        </ul>
       </section>
       <section class="prose-section" aria-labelledby="administration">
         <h2 id="administration">Administration and storage</h2>

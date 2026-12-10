@@ -26,13 +26,35 @@ class Settings {
 	const CALLBACK = 'quick_adsense_sanitize_settings';
 
 	/**
-	 * Read the stored settings. Raw: no normalisation, no memoisation.
+	 * Read the stored settings. Raw: no normalisation, no memoisation, no filter.
+	 *
+	 * Use this for every admin, writer, import, export and migration path, so a
+	 * value added through the quick_adsense_settings filter is never persisted.
+	 *
+	 * @param mixed $default Value returned when the option does not exist.
+	 * @return mixed
+	 */
+	public static function get_raw( $default = false ) {
+		return get_option( self::OPTION, $default );
+	}
+
+	/**
+	 * Read the settings for rendering ads on the front end.
+	 *
+	 * Passes the raw value through the quick_adsense_settings filter. The value
+	 * may be a non-array (the raw shape, C-2.1). For rendering only: never write
+	 * the result back, use get_raw() for that.
 	 *
 	 * @param mixed $default Value returned when the option does not exist.
 	 * @return mixed
 	 */
 	public static function get( $default = false ) {
-		return get_option( self::OPTION, $default );
+		/**
+		 * Filters the settings used to render ads.
+		 *
+		 * @param mixed $settings The stored settings (an array, or the raw stored value when damaged or missing).
+		 */
+		return apply_filters( 'quick_adsense_settings', self::get_raw( $default ) );
 	}
 
 	/**
@@ -43,7 +65,7 @@ class Settings {
 	 * @return mixed
 	 */
 	public static function get_value( $key, $default = '' ) {
-		return quick_adsense_get_value( self::get(), $key, $default );
+		return quick_adsense_get_value( self::get_raw(), $key, $default );
 	}
 
 	/**
@@ -86,7 +108,7 @@ class Settings {
 	 * @return true|\WP_Error
 	 */
 	public static function update_keys( array $changes ) {
-		$stored = self::get();
+		$stored = self::get_raw();
 		if ( ! is_array( $stored ) ) {
 			return new \WP_Error( 'quick_adsense_settings_missing', __( 'The stored settings are missing or damaged, so nothing was changed.', 'quick-adsense' ) );
 		}

@@ -56,7 +56,7 @@ class Migrations {
 	 * Record whether quick_adsense_settings is an array right now.
 	 */
 	public static function probe() {
-		self::$had_settings = is_array( Settings::get() );
+		self::$had_settings = is_array( Settings::get_raw() );
 	}
 
 	/**

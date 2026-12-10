@@ -17,7 +17,7 @@ $quick_adsense_notices  = [
 	'denied'    => [ 'error', __( 'You are not allowed to do that, or the page expired. Nothing was changed.', 'quick-adsense' ) ],
 ];
 $quick_adsense_pending  = \QuickAdsense\ExportImport::pending();
-$quick_adsense_current  = \QuickAdsense\Settings::get();
+$quick_adsense_current  = \QuickAdsense\Settings::get_raw();
 $quick_adsense_current  = is_array( $quick_adsense_current ) ? $quick_adsense_current : [];
 ?>
 <div class="wrap">

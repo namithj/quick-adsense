@@ -43,7 +43,7 @@ class ExportImport {
 	 * @return array
 	 */
 	public static function build_export( $include_stats ) {
-		$settings = Settings::get();
+		$settings = Settings::get_raw();
 		$settings = is_array( $settings ) ? $settings : [];
 		$code     = quick_adsense_get_ad_code_fields();
 		foreach ( $code as $field ) {
