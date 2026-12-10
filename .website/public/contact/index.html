@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Send a private message to the Quick Adsense maintainers or get community help on the WordPress support forum.">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Contact us · Quick Adsense</title>
+  <link rel="icon" href="/assets/images/icon-128x128.png">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script type="module" src="/assets/js/contact.js"></script>
+</head>
+<body>
+  <!-- site-header -->
+  <main id="main" tabindex="-1" class="wrap page">
+    <header class="page-intro">
+      <h1>Contact us</h1>
+      <p class="lead">Ask a question, report a bug, or suggest an improvement. For a public question, search the WordPress support forum first.</p>
+    </header>
+    <div class="contact-layout">
+      <form class="card contact-form" action="/api/contact" method="post" aria-label="Contact Quick Adsense" aria-describedby="contact-fields">
+        <p id="contact-fields" class="hint">All fields are required.</p>
+        <label for="name">Name</label>
+        <input id="name" name="name" autocomplete="name" maxlength="100" required>
+        <label for="email">Email address</label>
+        <input id="email" type="email" name="email" autocomplete="email" maxlength="254" required>
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="7" maxlength="4000" aria-describedby="message-hint" required></textarea>
+        <p id="message-hint" class="hint">For bug reports, include your Quick Adsense version, what you expected, what happened, and the steps to reproduce it. Leave out credentials and private ad code.</p>
+        <div hidden><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="actions">
+          <button class="button primary" type="submit">Send message</button>
+          <p class="form-status" role="status"></p>
+        </div>
+      </form>
+      <aside class="contact-aside" aria-labelledby="community">
+        <h2 id="community">Community support</h2>
+        <p>Browse past questions or start a public discussion in the WordPress.org support forum.</p>
+        <a href="https://wordpress.org/support/plugin/quick-adsense/">Open the support forum</a>
+        <p class="hint">The form sends your name, email address, and message through Resend so the maintainers can reply. <a href="/privacy/">Privacy notice</a></p>
+      </aside>
+    </div>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

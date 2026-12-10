@@ -3,7 +3,7 @@ Contributors: namithjawahar
 Tags: adsense, ads, ad manager, ads.txt, advertising
 Requires at least: 6.7
 Requires PHP: 7.4
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 2.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -117,6 +117,13 @@ Yes, 100%. There is no Pro version, no locked feature and no upsell, and the plu
 Please send feedback through the [Quick Adsense support forum](https://wordpress.org/support/plugin/quick-adsense/) for any bug you find or suggestion you would like to add.
 
 == Changelog ==
+= 2.12.0 =
+* New: "?" help on the settings page for positions, quicktag markers, the ads-per-page limit and targeting.
+* Improved: the settings page is easier to use with a keyboard and screen reader. Every field is labelled, the "Show All" buttons work with the keyboard, and colour contrast is better.
+* Developers: new filters and an action for ads, and every hook callback now has a name, so it can be removed. See the hooks guide at quickadsense.com/docs/hooks/.
+* Fix: saving the settings now shows "Settings saved." (or any error) at the top of the page.
+* Tested with WordPress 7.2.
+
 = 2.11.0 =
 * New: Export/import settings (Tools).
 * Plugin is now fully translatable.
@@ -280,6 +287,9 @@ Please send feedback through the [Quick Adsense support forum](https://wordpress
 * Date: 21-Sep-2009
 
 == Upgrade Notice ==
+
+= 2.12.0 =
+Settings page help and accessibility, developer hooks, and WordPress 7.2 support. Your ads show exactly as before, and your settings are backed up automatically before the update.
 
 = 2.11.0 =
 Adds settings export/import and translations. Your settings are backed up automatically before the update.

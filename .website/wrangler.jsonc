@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "quick-adsense-website",
+  "main": "worker/contact.ts",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/contact"]
+  },
+  "keep_vars": true,
+  "ratelimits": [{
+    "name": "CONTACT_LIMIT",
+    "namespace_id": "102",
+    "simple": { "limit": 5, "period": 60 }
+  }]
+}

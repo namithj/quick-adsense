@@ -28,7 +28,7 @@ class QuickAdsenseMigrationsTest extends WP_UnitTestCase {
 			$priorities[ $entry['priority'] ][] = $entry['function'];
 		}
 		$this->assertSame( [ \QuickAdsense\Migrations::class, 'probe' ], $priorities[1][0] );
-		$this->assertInstanceOf( Closure::class, $priorities[10][0] );
+		$this->assertSame( 'quick_adsense_run_legacy_migration', $priorities[10][0] );
 		$this->assertSame( [ \QuickAdsense\Migrations::class, 'run' ], $priorities[20][0] );
 		$this->assertSame( 1, has_action( 'init', [ \QuickAdsense\Migrations::class, 'probe' ] ) );
 		$this->assertSame( 20, has_action( 'init', [ \QuickAdsense\Migrations::class, 'run' ] ) );

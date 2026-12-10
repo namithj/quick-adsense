@@ -10,25 +10,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Add inline script to hide the notice on clicking dismiss button.
  */
-add_action(
-	'admin_enqueue_scripts',
-	function () {
-		if ( current_user_can( 'manage_options' ) ) {
-			wp_localize_script(
-				'jquery',
-				'quick_adsense_adstxt_adsense',
-				[
-					'ajax_url' => admin_url( 'admin-ajax.php' ),
-					'nonce'    => wp_create_nonce( 'quick-adsense-adstxt-adsense-nonce' ),
-				]
-			);
-			wp_add_inline_script(
-				'jquery',
-				quick_adsense_load_file( 'templates/js/script-admin-notice.php' )
-			);
-		}
+function quick_adsense_adstxt_enqueue_notice_script() {
+	if ( current_user_can( 'manage_options' ) ) {
+		wp_localize_script(
+			'jquery',
+			'quick_adsense_adstxt_adsense',
+			[
+				'ajax_url' => admin_url( 'admin-ajax.php' ),
+				'nonce'    => wp_create_nonce( 'quick-adsense-adstxt-adsense-nonce' ),
+			]
+		);
+		wp_add_inline_script(
+			'jquery',
+			quick_adsense_load_file( 'templates/js/script-admin-notice.php' )
+		);
 	}
-);
+}
+add_action( 'admin_enqueue_scripts', 'quick_adsense_adstxt_enqueue_notice_script' );
 
 /**
  * This function checks for and displays the admin notice when needed.
@@ -121,7 +119,7 @@ function quick_adsense_adstxt_adsense_get_status() {
 function quick_adsense_adstxt_adsense_get_publisherids() {
 	$adsense_publisher_ids = [];
 
-	$settings = get_option( 'quick_adsense_settings' );
+	$settings = \QuickAdsense\Settings::get_raw();
 	if ( isset( $settings ) && is_array( $settings ) ) {
 		for ( $i = 1; $i <= 10; $i++ ) {
 			if ( isset( $settings[ 'onpost_ad_' . $i . '_content' ] ) && ( '' !== $settings[ 'onpost_ad_' . $i . '_content' ] ) ) {
@@ -200,47 +198,43 @@ function quick_adsense_adstxt_adsense_extract_publisherids( $ad_code ) {
 /**
  * This action dismisses the Ads.txt admin notice permanently.
  */
-add_action(
-	'wp_ajax_quick_adsense_adstxt_adsense_admin_notice_dismiss',
-	function () {
-		if ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['nonce'] ), 'quick-adsense-adstxt-adsense-nonce' ) && ( current_user_can( 'manage_options' ) ) ) {
-			update_option( 'quick_adsense_adstxt_adsense_admin_notice_dismissed', 'true' );
-			wp_send_json_success();
-		}
-		wp_send_json_error();
+function quick_adsense_ajax_adstxt_notice_dismiss() {
+	if ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['nonce'] ), 'quick-adsense-adstxt-adsense-nonce' ) && ( current_user_can( 'manage_options' ) ) ) {
+		update_option( 'quick_adsense_adstxt_adsense_admin_notice_dismissed', 'true' );
+		wp_send_json_success();
 	}
-);
+	wp_send_json_error();
+}
+add_action( 'wp_ajax_quick_adsense_adstxt_adsense_admin_notice_dismiss', 'quick_adsense_ajax_adstxt_notice_dismiss' );
 
 /**
  * This action handles the Ajax trigerred Ads.txt update.
  */
-add_action(
-	'wp_ajax_quick_adsense_adstxt_adsense_auto_update',
-	function () {
-		if ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['nonce'] ), 'quick-adsense-adstxt-adsense-nonce' ) && ( current_user_can( 'manage_options' ) ) ) {
-			$adstxt_new_adsense_entries = quick_adsense_adstxt_adsense_get_status();
-			$file_handler               = new QuickAdsense\FileHandler( 'ads.txt' );
-			if ( false !== $adstxt_new_adsense_entries ) {
-				$adstxt_content         = $file_handler->read();
-				$adstxt_content_data    = array_filter( explode( "\n", trim( $adstxt_content ) ), 'trim' );
-				$adstxt_updated_content = array_filter( array_merge( $adstxt_content_data, $adstxt_new_adsense_entries ), 'trim' );
-			}
-			if ( isset( $adstxt_updated_content ) && is_array( $adstxt_updated_content ) && ( count( $adstxt_updated_content ) > 0 ) ) {
-				$adstxt_updated_content = implode( "\n", $adstxt_updated_content );
-				if ( $file_handler->write( $adstxt_updated_content ) ) {
-					wp_send_json_success();
-				} else {
-					wp_send_json_error(
-						quick_adsense_load_file(
-							'templates/block-adsense-adstxt-update-failed.php',
-							[
-								'content' => $adstxt_updated_content,
-							]
-						)
-					);
-				}
+function quick_adsense_ajax_adstxt_auto_update() {
+	if ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['nonce'] ), 'quick-adsense-adstxt-adsense-nonce' ) && ( current_user_can( 'manage_options' ) ) ) {
+		$adstxt_new_adsense_entries = quick_adsense_adstxt_adsense_get_status();
+		$file_handler               = new QuickAdsense\FileHandler( 'ads.txt' );
+		if ( false !== $adstxt_new_adsense_entries ) {
+			$adstxt_content         = $file_handler->read();
+			$adstxt_content_data    = array_filter( explode( "\n", trim( $adstxt_content ) ), 'trim' );
+			$adstxt_updated_content = array_filter( array_merge( $adstxt_content_data, $adstxt_new_adsense_entries ), 'trim' );
+		}
+		if ( isset( $adstxt_updated_content ) && is_array( $adstxt_updated_content ) && ( count( $adstxt_updated_content ) > 0 ) ) {
+			$adstxt_updated_content = implode( "\n", $adstxt_updated_content );
+			if ( $file_handler->write( $adstxt_updated_content ) ) {
+				wp_send_json_success();
+			} else {
+				wp_send_json_error(
+					quick_adsense_load_file(
+						'templates/block-adsense-adstxt-update-failed.php',
+						[
+							'content' => $adstxt_updated_content,
+						]
+					)
+				);
 			}
 		}
-		wp_send_json_error();
 	}
-);
+	wp_send_json_error();
+}
+add_action( 'wp_ajax_quick_adsense_adstxt_adsense_auto_update', 'quick_adsense_ajax_adstxt_auto_update' );

@@ -16,6 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 			?>
 		</span>
 	</h2>
+	<?php
+	// Core prints this only on pages under Settings; a top-level page has to ask for it ("Settings saved.", or errors).
+	settings_errors();
+	?>
 	<div id="quick_adsense_settings_tabs">
 		<ul class="nav-tab-wrapper">
 			<li><a class="nav-tab" href="#tabs-settings"><?php esc_html_e( 'Settings', 'quick-adsense' ); ?></a></li>

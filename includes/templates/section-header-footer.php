@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <div id="quick_adsense_top_sections_wrapper">
 	<div class="quick_adsense_block">
-		<label><?php esc_html_e( 'Header Embed Code', 'quick-adsense' ); ?></label>
+		<label for="quick_adsense_settings_header_embed_code"><?php esc_html_e( 'Header Embed Code', 'quick-adsense' ); ?></label>
 		<div>
 			<?php
 			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			?>
 		</div>
 		<div class="clear"></div>
-		<label><?php esc_html_e( 'Footer Embed Code', 'quick-adsense' ); ?></label>
+		<label for="quick_adsense_settings_footer_embed_code"><?php esc_html_e( 'Footer Embed Code', 'quick-adsense' ); ?></label>
 		<div>
 			<?php
 			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped

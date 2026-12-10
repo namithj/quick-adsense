@@ -9,6 +9,7 @@ name: Release
 #                           the synced commit, publishes the GitHub release and
 #                           adds the Playground demo link to its notes
 #     -> publish-fair.yml   publishes release metadata to the FAIR network
+#     -> website            publishes the site and PHP reference to Cloudflare
 #
 # Every artifact therefore carries the tagged version, because the zips are
 # built from the synced commit rather than from the tag as pushed.
@@ -107,6 +108,23 @@ jobs:
           cp "${ZIP}" "${RUNNER_TEMP}/${SLUG}.zip"
           echo "Release asset: ${RUNNER_TEMP}/${SLUG}.zip (built from ${ZIP##*/})"
 
+      # Installs the latest published release, applies each of the 20 user
+      # configs, swaps in this build and compares the front end and the stored
+      # options. A failure blocks the release (no continue-on-error).
+      - name: Upgrade-path regression (latest release -> this build)
+        shell: bash
+        run: |
+          PREVIOUS="$(curl -fsSL "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&slug=${SLUG}" | jq -r '.version')"
+          if [[ -z "${PREVIOUS}" || "${PREVIOUS}" == "null" ]]; then
+            echo "::error::Could not read the latest published version from the wordpress.org API"
+            exit 1
+          fi
+          if [[ "${PREVIOUS}" == "${VERSION}" ]]; then
+            echo "::notice::${VERSION} is already published on wordpress.org; skipping the upgrade-path regression"
+            exit 0
+          fi
+          node scripts/upgrade-regression.mjs --from "${PREVIOUS}" --to "${RUNNER_TEMP}/${SLUG}.zip"
+
       - name: Build Playground bundle
         run: bash bin/build-playground-bundle.sh "${RUNNER_TEMP}/${SLUG}.zip" "${RUNNER_TEMP}/${SLUG}-playground.zip"
 
@@ -184,6 +202,71 @@ jobs:
             echo "release there, run the **Deploy to WordPress.org** workflow"
             echo "with tag \`${TAG}\` — untick *Dry run* to commit to SVN."
           } >> "${GITHUB_STEP_SUMMARY}"
+
+  website:
+    name: Deploy website to Cloudflare Workers
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: quick-adsense-website-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: .website
+
+    steps:
+      - name: Checkout synced commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+          persist-credentials: false
+
+      # The manual release workflow can also rerun tags that predate the site.
+      - name: Setup Node
+        if: ${{ hashFiles('.website/package-lock.json') != '' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .website/package-lock.json
+
+      - name: Setup PHP for phpDocumentor
+        if: ${{ hashFiles('.website/package-lock.json') != '' }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: dom, filter, iconv, mbstring, phar, xml, xmlwriter
+          coverage: none
+
+      - name: Install and verify the website
+        if: ${{ hashFiles('.website/package-lock.json') != '' }}
+        run: |
+          npm ci
+          npm run build
+          npm test
+
+      - name: Deploy static assets and contact Worker
+        if: ${{ hashFiles('.website/package-lock.json') != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          CONTACT_FROM: ${{ secrets.CONTACT_FROM }}
+          CONTACT_TO: ${{ secrets.CONTACT_TO }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN as a repository secret}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID as a repository secret}"
+          : "${RESEND_API_KEY:?Set RESEND_API_KEY as a repository secret}"
+          : "${CONTACT_FROM:?Set CONTACT_FROM as a repository secret}"
+          : "${CONTACT_TO:?Set CONTACT_TO as a repository secret}"
+          secrets_file="$(mktemp "${RUNNER_TEMP}/quick-adsense-website.XXXXXX")"
+          trap 'rm -f "$secrets_file"' EXIT
+          node --input-type=module -e '
+            import { writeFileSync } from "node:fs";
+            const { RESEND_API_KEY, CONTACT_FROM, CONTACT_TO } = process.env;
+            writeFileSync(process.argv[1], JSON.stringify({ RESEND_API_KEY, CONTACT_FROM, CONTACT_TO }));
+          ' "$secrets_file"
+          npm run deploy -- --secrets-file "$secrets_file"
 
   publish-fair:
     name: Publish FAIR metadata

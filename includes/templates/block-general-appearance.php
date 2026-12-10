@@ -4,8 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div class="quick_adsense_block">
-	<div class="quick_adsense_block_labels"><?php esc_html_e( 'Appearance', 'quick-adsense' ); ?></div>
-	<div class="quick_adsense_block_controls">
+	<div class="quick_adsense_block_labels" id="quick_adsense_appearance_label"><?php esc_html_e( 'Appearance', 'quick-adsense' ); ?></div>
+	<div class="quick_adsense_block_controls" role="group" aria-labelledby="quick_adsense_appearance_label">
 	<p>
 		<span>
 			<?php
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 0;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</span>
@@ -37,7 +37,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 15px;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</span>
@@ -56,7 +56,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 0;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</span>
@@ -73,7 +73,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 15px;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</span>
@@ -90,7 +90,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 15px;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</span>
@@ -107,7 +107,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 15px;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</span>
@@ -124,7 +124,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 35px;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</span>
@@ -143,7 +143,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 0;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</span>
@@ -162,7 +162,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 0;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</span>

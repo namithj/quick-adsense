@@ -1,0 +1,43 @@
+{% set typeGroups = {
+    'packages':       {'title': 'Packages',   'type': 'package',   'items': packages|default([])},
+    'namespaces':     {'title': 'Namespaces', 'type': 'namespace', 'items': namespaces|default([])},
+    'toc-interfaces': {'title': 'Interfaces', 'type': 'interface', 'items': node.interfaces},
+    'toc-classes':    {'title': 'Classes',    'type': 'class',     'items': node.classes},
+    'toc-traits':     {'title': 'Traits',     'type': 'trait',     'items': node.traits},
+    'toc-enums':      {'title': 'Enums',      'type': 'enum',      'items': node.enums}
+} %}
+{% set memberGroups = {
+    'toc-constants':  {'title': 'Constants',  'type': 'constant', 'items': constants(node)|sortByVisibility},
+    'toc-cases':      {'title': 'Cases',      'type': 'case',     'items': cases(node)|sortByVisibility},
+    'toc-properties': {'title': 'Properties', 'type': 'property', 'items': properties(node)|sortByVisibility},
+    'toc-methods':    {'title': 'Methods',   'type': 'method',   'items': methods(node)|sortByVisibility},
+    'toc-functions':  {'title': 'Functions', 'type': 'function', 'items': node.functions|default([])}
+} %}
+<h3 id="toc">
+    Table of contents
+    {{ include('components/headerlink.html.twig', {'on': node, 'at': 'toc'}, with_context = false) }}
+</h3>
+{% for id, group in typeGroups|merge(memberGroups) %}
+    {% if group.items is not empty %}
+        <h4 id="{{ id }}">
+            {{ group.title }}
+            {{ include('components/headerlink.html.twig', {'on': node, 'at': id}, with_context = false) }}
+        </h4>
+        {% if id in typeGroups|keys %}
+            <ul class="phpdocumentor-table-of-contents reference-types">
+                {% for item in group.items %}
+                    <li class="phpdocumentor-table-of-contents__entry -{{ group.type }}">
+                        {{ item|route('class:short') }}
+                        {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <dl class="phpdocumentor-table-of-contents">
+                {% for item in group.items %}
+                    {{ include('components/table-of-contents-entry.html.twig', {'type': group.type, 'node': item}) }}
+                {% endfor %}
+            </dl>
+        {% endif %}
+    {% endif %}
+{% endfor %}

@@ -15,11 +15,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param string $class The element classes.
  * @param string $style The element styles.
  * @param string $placeholder The element placeholder.
+ * @param array  $args Optional accessibility arguments: 'aria_label' (accessible name for a control without visible text) and 'describedby' (id of the element that describes it). Output is unchanged when empty.
  *
  * @return string the markup for the HTML element.
  */
-function quickadsense_get_control( $type, $label, $id, $name, $value = '', $data = null, $class = 'input widefat', $style = '', $placeholder = '' ) {
-	$output     = '';
+function quickadsense_get_control( $type, $label, $id, $name, $value = '', $data = null, $class = 'input widefat', $style = '', $placeholder = '', $args = [] ) {
+	$output = '';
+	$extra  = '';
+	if ( is_array( $args ) ) {
+		if ( ! empty( $args['aria_label'] ) ) {
+			$extra .= ' aria-label="' . esc_attr( $args['aria_label'] ) . '"';
+		}
+		if ( ! empty( $args['describedby'] ) ) {
+			$extra .= ' aria-describedby="' . esc_attr( $args['describedby'] ) . '"';
+		}
+	}
 	$label_html = wp_kses(
 		$label,
 		[
@@ -36,22 +46,22 @@ function quickadsense_get_control( $type, $label, $id, $name, $value = '', $data
 			if ( '' !== $label ) {
 				$output .= '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label>';
 			}
-			$output .= '<input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" class="multilanguage-input ' . esc_attr( $class ) . '" style="' . esc_attr( $style ) . '" placeholder="' . esc_attr( $placeholder ) . '" />';
+			$output .= '<input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" class="multilanguage-input ' . esc_attr( $class ) . '" style="' . esc_attr( $style ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $extra . ' />';
 			break;
 		case 'password':
 			if ( '' !== $label ) {
 				$output .= '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label>';
 			}
-			$output .= '<input type="password" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" class="multilanguage-input ' . esc_attr( $class ) . '" style="' . esc_attr( $style ) . '" placeholder="' . esc_attr( $placeholder ) . '" />';
+			$output .= '<input type="password" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" class="multilanguage-input ' . esc_attr( $class ) . '" style="' . esc_attr( $style ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $extra . ' />';
 			break;
 		case 'number':
 			if ( '' !== $label ) {
 				$output .= '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label>';
 			}
-			$output .= '<input type="number" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" class="multilanguage-input ' . esc_attr( $class ) . '" style="' . esc_attr( $style ) . '" placeholder="' . esc_attr( $placeholder ) . '" />';
+			$output .= '<input type="number" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" class="multilanguage-input ' . esc_attr( $class ) . '" style="' . esc_attr( $style ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $extra . ' />';
 			break;
 		case 'checkbox':
-			$output .= '<input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1" class="input" ' . checked( $value, 1, false ) . ' style="' . esc_attr( $style ) . '" />';
+			$output .= '<input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1" class="input" ' . checked( $value, 1, false ) . ' style="' . esc_attr( $style ) . '"' . $extra . ' />';
 			if ( '' !== $label ) {
 				$output .= '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label>';
 			}
@@ -60,19 +70,19 @@ function quickadsense_get_control( $type, $label, $id, $name, $value = '', $data
 			if ( '' !== $label ) {
 				$output .= '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label><br />';
 			}
-			$output .= '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="multilanguage-input ' . esc_attr( $class ) . '" style="height: 100px; ' . esc_attr( $style ) . '" placeholder="' . esc_attr( $placeholder ) . '">' . esc_textarea( $value ) . '</textarea>';
+			$output .= '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="multilanguage-input ' . esc_attr( $class ) . '" style="height: 100px; ' . esc_attr( $style ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $extra . '>' . esc_textarea( $value ) . '</textarea>';
 			break;
 		case 'textarea-big':
 			if ( '' !== $label ) {
 				$output .= '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label><br />';
 			}
-			$output .= '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="multilanguage-input ' . esc_attr( $class ) . '" style="height: 300px; ' . esc_attr( $style ) . '" placeholder="' . esc_attr( $placeholder ) . '">' . esc_textarea( $value ) . '</textarea>';
+			$output .= '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="multilanguage-input ' . esc_attr( $class ) . '" style="height: 300px; ' . esc_attr( $style ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $extra . '>' . esc_textarea( $value ) . '</textarea>';
 			break;
 		case 'select':
 			if ( '' !== $label ) {
 				$output .= '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label>';
 			}
-			$output .= '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="' . esc_attr( $class ) . '" style="' . esc_attr( $style ) . '" >';
+			$output .= '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="' . esc_attr( $class ) . '" style="' . esc_attr( $style ) . '"' . $extra . ' >';
 			if ( $data ) {
 				foreach ( $data as $option ) {
 					$metadata = '';
@@ -90,14 +100,14 @@ function quickadsense_get_control( $type, $label, $id, $name, $value = '', $data
 			if ( '' !== $label ) {
 				$output .= '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label><br />';
 			}
-			$output .= '<input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" class="' . esc_attr( $class ) . '" style="width: 74%; ' . esc_attr( $style ) . '" />';
+			$output .= '<input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" class="' . esc_attr( $class ) . '" style="width: 74%; ' . esc_attr( $style ) . '"' . $extra . ' />';
 			$output .= '<input type="button" value="Upload Image" class="quick_adsense_uploader_button" id="upload_image_button" style="width: 25%;" />';
 			break;
 		case 'multiselect':
 			if ( '' !== $label ) {
 				$output .= '<label for="' . esc_attr( $id ) . '">' . $label_html . '</label><br />';
 			}
-			$output .= '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="' . esc_attr( $class ) . '" multiple="multiple" style="height: 120px; ' . esc_attr( $style ) . '" >';
+			$output .= '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="' . esc_attr( $class ) . '" multiple="multiple" style="height: 120px; ' . esc_attr( $style ) . '"' . $extra . ' >';
 			if ( $data ) {
 				foreach ( $data as $option ) {
 					if ( is_array( $value ) && in_array( $option['value'], $value, true ) ) {
@@ -237,7 +247,23 @@ function quick_adsense_get_allowed_html() {
 function quick_adsense_get_allowed_admin_html() {
 	$allowed                        = quick_adsense_get_allowed_html();
 	$allowed['button']              = $allowed['input'];
+	$allowed['fieldset']            = $allowed['div'];
+	$allowed['legend']              = $allowed['div'];
 	$allowed['span']['aria-hidden'] = [];
+	$accessibility                  = [
+		'aria-label'       => [],
+		'aria-labelledby'  => [],
+		'aria-describedby' => [],
+		'aria-expanded'    => [],
+		'aria-controls'    => [],
+		'role'             => [],
+		'hidden'           => [],
+	];
+	foreach ( $allowed as $tag => $attributes ) {
+		if ( ! empty( $attributes ) ) {
+			$allowed[ $tag ] = array_merge( $attributes, $accessibility );
+		}
+	}
 	return $allowed;
 }
 
@@ -261,6 +287,84 @@ function quick_adsense_kses_inline( $html ) {
 			'br'   => [],
 			'wbr'  => [],
 			'code' => [],
+		]
+	);
+}
+
+/**
+ * Build an inline "?" help disclosure: a toggle button and the panel it controls.
+ *
+ * Without JavaScript the panel stays visible (the script hides it on load) and the button is hidden.
+ * Admin-only; output passes through quick_adsense_get_allowed_admin_html().
+ *
+ * @param string $slug       Unique id suffix for the panel.
+ * @param string $title      Short help topic, used in the button's accessible name.
+ * @param array  $paragraphs Translated paragraphs (simple inline markup allowed).
+ * @param array  $items      Optional translated list items (simple inline markup allowed).
+ * @return string Markup for the button and the panel.
+ */
+function quick_adsense_get_help( $slug, $title, $paragraphs, $items = [] ) {
+	return quick_adsense_get_help_toggle( $slug, $title ) . quick_adsense_get_help_panel( $slug, $paragraphs, $items );
+}
+
+/**
+ * The "?" button of a help disclosure, for placing inline next to a label (for example in a legend).
+ *
+ * @param string $slug  Unique id suffix of the panel it controls.
+ * @param string $title Short help topic, used in the button's accessible name.
+ * @return string Markup for the button.
+ */
+function quick_adsense_get_help_toggle( $slug, $title ) {
+	return '<button type="button" class="qa-help-toggle" aria-expanded="false" aria-controls="' . esc_attr( 'qa-help-' . sanitize_html_class( $slug ) ) . '"><span class="dashicons dashicons-editor-help" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html(
+		/* translators: %s: help topic, for example "Positions". */
+		sprintf( __( 'Help: %s', 'quick-adsense' ), $title )
+	) . '</span></button>';
+}
+
+/**
+ * The panel of a help disclosure, shown and hidden by its "?" button.
+ *
+ * @param string $slug       Unique id suffix for the panel.
+ * @param array  $paragraphs Translated paragraphs (simple inline markup allowed).
+ * @param array  $items      Optional translated list items (simple inline markup allowed).
+ * @return string Markup for the panel.
+ */
+function quick_adsense_get_help_panel( $slug, $paragraphs, $items = [] ) {
+	$body = '';
+	foreach ( $paragraphs as $paragraph ) {
+		$body .= '<p>' . quick_adsense_kses_inline( $paragraph ) . '</p>';
+	}
+	if ( $items ) {
+		$body .= '<ul>';
+		foreach ( $items as $item ) {
+			$body .= '<li>' . quick_adsense_kses_inline( $item ) . '</li>';
+		}
+		$body .= '</ul>';
+	}
+	return '<div id="' . esc_attr( 'qa-help-' . sanitize_html_class( $slug ) ) . '" class="qa-help">' . $body . '</div>';
+}
+
+/**
+ * "?" help for the post markers (quicktags), shared by the settings blocks that show it.
+ *
+ * @return string Markup for the button and the panel.
+ */
+function quick_adsense_get_markers_help() {
+	return quick_adsense_get_help(
+		'markers',
+		__( 'Quicktag markers', 'quick-adsense' ),
+		[
+			__( 'Markers are HTML comments that you type into a post to control ads for that post only. Add them in the Code editor, or in a Classic block or Custom HTML block of the block editor. Visitors do not see them.', 'quick-adsense' ),
+		],
+		[
+			__( '<code>&lt;!--Ads1--&gt;</code> to <code>&lt;!--Ads10--&gt;</code>: show that ad at this spot.', 'quick-adsense' ),
+			__( '<code>&lt;!--RndAds--&gt;</code>: show a random ad at this spot.', 'quick-adsense' ),
+			__( '<code>&lt;!--NoAds--&gt;</code>: no ads in this post (widget ads are not affected).', 'quick-adsense' ),
+			__( '<code>&lt;!--OffAds--&gt;</code>: no ads in this post, including the widget ads.', 'quick-adsense' ),
+			__( '<code>&lt;!--OffDef--&gt;</code>: turn off the positions chosen in the settings, so that only your markers place ads.', 'quick-adsense' ),
+			__( '<code>&lt;!--OffWidget--&gt;</code>: hide the widget ads on this post.', 'quick-adsense' ),
+			__( '<code>&lt;!--OffBegin--&gt;</code>, <code>&lt;!--OffMiddle--&gt;</code>, <code>&lt;!--OffEnd--&gt;</code>: turn off the beginning, middle or end position.', 'quick-adsense' ),
+			__( '<code>&lt;!--OffAfMore--&gt;</code>, <code>&lt;!--OffBfLastPara--&gt;</code>: turn off the position after the more tag, or before the last paragraph.', 'quick-adsense' ),
 		]
 	);
 }

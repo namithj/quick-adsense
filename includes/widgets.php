@@ -24,12 +24,29 @@ class QuickAdsenseAdWidget extends WP_Widget {
 	 */
 	public function widget( $args, $instance ) {
 		$content  = get_the_content();
-		$settings = get_option( 'quick_adsense_settings' );
+		$settings = \QuickAdsense\Settings::get();
 		if ( ( strpos( $content, '<!--OffAds-->' ) === false ) && ( strpos( $content, '<!--OffWidget-->' ) === false ) && ! ( is_home() && ( $settings['disable_widgets_on_homepage'] ?? null ) ) ) {
 			$widget_index = str_replace( [ 'AdsWidget', ' (Quick Adsense)' ], '', $args['widget_name'] );
 			if ( isset( $settings[ 'widget_ad_' . $widget_index . '_content' ] ) && ( '' !== $settings[ 'widget_ad_' . $widget_index . '_content' ] ) ) {
 				echo wp_kses( $args['before_widget'], quick_adsense_get_allowed_html() );
+				ob_start();
 				quick_adsense_echo_ad_code( $settings[ 'widget_ad_' . $widget_index . '_content' ] );
+				$widget_html = ob_get_clean();
+				/**
+				 * Filters the markup of a widget ad before it is output.
+				 *
+				 * @param string     $widget_html  The ad code, as it would be echoed.
+				 * @param string|int $widget_index The widget number as a string, 1 to 10.
+				 */
+				$widget_html = apply_filters( 'quick_adsense_widget_html', $widget_html, $widget_index );
+				quick_adsense_echo_ad_code( $widget_html );
+				/**
+				 * Fires after a widget has output its ad.
+				 *
+				 * @param string|int $widget_index The widget number as a string, 1 to 10.
+				 * @param string     $context      Always 'widget' here.
+				 */
+				do_action( 'quick_adsense_ad_rendered', $widget_index, 'widget' );
 				echo wp_kses( $args['after_widget'], quick_adsense_get_allowed_html() );
 			}
 		}
@@ -59,14 +76,17 @@ class QuickAdsenseAdWidget extends WP_Widget {
 	}
 }
 
-add_action(
-	'widgets_init',
-	function () {
-		$settings = get_option( 'quick_adsense_settings' );
-		for ( $i = 1; $i <= 10; $i++ ) {
-			if ( isset( $settings[ 'widget_ad_' . $i . '_content' ] ) && ( '' !== $settings[ 'widget_ad_' . $i . '_content' ] ) ) {
-				register_widget( new QuickAdsenseAdWidget( $i ) );
-			}
+// phpcs:disable Universal.Files.SeparateFunctionsFromOO.Mixed -- The hook callback sits next to the widget class it registers.
+/**
+ * Register one widget per configured widget ad.
+ */
+function quick_adsense_register_widgets() {
+	$settings = \QuickAdsense\Settings::get_raw();
+	for ( $i = 1; $i <= 10; $i++ ) {
+		if ( isset( $settings[ 'widget_ad_' . $i . '_content' ] ) && ( '' !== $settings[ 'widget_ad_' . $i . '_content' ] ) ) {
+			register_widget( new QuickAdsenseAdWidget( $i ) );
 		}
 	}
-);
+}
+add_action( 'widgets_init', 'quick_adsense_register_widgets' );
+// phpcs:enable Universal.Files.SeparateFunctionsFromOO.Mixed

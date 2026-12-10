@@ -10,6 +10,7 @@ phpcs.xml.dist export-ignore
 /.ai export-ignore
 /.github export-ignore
 /.vscode export-ignore
+/.website export-ignore
 /bin export-ignore
 /scripts export-ignore
 /tests export-ignore

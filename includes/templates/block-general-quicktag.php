@@ -4,8 +4,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div class="quick_adsense_block">
-	<div class="quick_adsense_block_labels">Quicktag</div>
-	<div class="quick_adsense_block_controls">
+	<div class="quick_adsense_block_labels" id="quick_adsense_quicktag_label">Quicktag</div>
+	<div class="quick_adsense_block_controls" role="group" aria-labelledby="quick_adsense_quicktag_label">
+		<div class="qa-help-row"><?php echo wp_kses( quick_adsense_get_markers_help(), quick_adsense_get_allowed_admin_html() ); ?></div>
 		<p>
 			<?php
 			echo wp_kses(
@@ -19,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 0;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</p>
@@ -36,7 +37,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 0;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</p>
@@ -53,7 +54,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 0;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</p>
@@ -70,7 +71,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					'input',
 					'margin: -1px 10px 0 0;'
 				),
-				quick_adsense_get_allowed_html()
+				quick_adsense_get_allowed_admin_html()
 			);
 			?>
 		</p>

@@ -4,9 +4,11 @@
   "description": "Playwright end-to-end tests for Quick Adsense, run against WordPress Playground.",
   "scripts": {
     "test": "playwright test",
-    "wporg-assets": "playwright test --config=playwright.wporg.config.mjs"
+    "wporg-assets": "playwright test --config=playwright.wporg.config.mjs",
+    "lesson-assets": "playwright test --config=playwright.lessons.config.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
     "@wp-playground/cli": "3.1.66"
   }

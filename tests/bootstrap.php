@@ -25,6 +25,9 @@ function apply_filters( $hook, $value ) {
 	return $value;
 }
 
+function do_action( $hook ) {
+}
+
 function did_action( $hook ) {
 	return 0;
 }
@@ -140,6 +143,7 @@ function sanitize_title( $title ) {
 }
 require_once dirname( __DIR__ ) . '/includes/controls.php';
 require_once dirname( __DIR__ ) . '/includes/loader.php';
+require_once dirname( __DIR__ ) . '/includes/class-settings.php';
 class Mobile_Detect {
 	public function isMobile() { return false; }
 	public function isTablet() { return false; }
@@ -147,5 +151,6 @@ class Mobile_Detect {
 	public function match( $regex ) { return false; }
 }
 
+require_once dirname( __DIR__ ) . '/includes/content-engine.php';
 require_once dirname( __DIR__ ) . '/includes/content.php';
 require_once dirname( __DIR__ ) . '/includes/widgets.php';

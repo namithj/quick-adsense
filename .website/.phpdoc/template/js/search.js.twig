@@ -1,0 +1,46 @@
+const referenceIndex = [];
+const Search = {
+  appendIndex(entries) { referenceIndex.push(...entries); },
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof Fuse !== "function") return;
+  const search = document.querySelector("[data-reference-search]");
+  const input = document.querySelector("#reference-search");
+  const results = document.querySelector("#reference-search-results");
+  const matches = document.querySelector("#reference-search-matches");
+  const status = document.querySelector("#reference-search-status");
+  const empty = document.querySelector("#reference-search-empty");
+  const index = new Fuse(referenceIndex, { keys: ["name", "fqsen", "summary"], threshold: 0.45 });
+
+  search.hidden = false;
+  search.classList.add("phpdocumentor-search--enabled", "phpdocumentor-search--active");
+
+  const renderMatches = () => {
+    const query = input.value.trim();
+    results.hidden = !query;
+    matches.replaceChildren();
+    status.textContent = "";
+    if (!query) return;
+
+    const found = index.search(query, { limit: 20 });
+    empty.hidden = found.length > 0;
+    status.textContent = `${found.length} search ${found.length === 1 ? "result" : "results"}`;
+    for (const result of found) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = new URL(result.url, document.baseURI);
+      link.textContent = result.fqsen || result.name;
+      item.append(link);
+      matches.append(item);
+    }
+  };
+
+  input.addEventListener("input", renderMatches);
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || results.hidden) return;
+    event.preventDefault();
+    input.value = "";
+    renderMatches();
+  });
+});

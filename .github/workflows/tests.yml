@@ -173,6 +173,30 @@ jobs:
           ZIP="$(find "${RUNNER_TEMP}/dist" -name 'quick-adsense-*.zip' | head -n 1)"
           node scripts/test-playground.mjs --wporg "${ZIP}"
 
+  upgrade-path:
+    name: Upgrade-path regression
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # Latest published release -> this branch's build, across the 20 user
+      # configs, so an upgrade regression shows up before tagging.
+      - name: Build release zip
+        run: bash bin/build-release.sh "${RUNNER_TEMP}/dist"
+
+      - name: Upgrade-path regression
+        run: |
+          PREVIOUS="$(curl -fsSL 'https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&slug=quick-adsense' | jq -r '.version')"
+          ZIP="$(find "${RUNNER_TEMP}/dist" -name 'quick-adsense-*.zip' | head -n 1)"
+          node scripts/upgrade-regression.mjs --from "${PREVIOUS}" --to "${ZIP}"
+
   e2e:
     name: Playwright e2e (Playground)
     runs-on: ubuntu-latest

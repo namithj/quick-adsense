@@ -78,7 +78,7 @@ function quick_adsense_sanitize_settings( $input ) {
 
 	$allowed         = quick_adsense_get_allowed_setting_fields();
 	$code_fields     = quick_adsense_get_ad_code_fields();
-	$existing        = get_option( 'quick_adsense_settings', [] );
+	$existing        = \QuickAdsense\Settings::get_raw( [] );
 	$existing        = is_array( $existing ) ? $existing : [];
 	$may_update_code = current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
 	$sanitized       = [];
@@ -169,7 +169,7 @@ function quick_adsense_get_setting_range( $field ) {
  *
  * @param array $settings Decoded settings from an export file.
  * @return array {
- *     @type array $settings Validated settings, ready for Snapshots::write_settings().
+ *     @type array $settings Validated settings, ready for Settings::replace().
  *     @type array $report   List of entries with 'type' (unknown, clamped, converted, countries, dropped,
  *                           code_kept), 'key' and, for clamped and converted values, 'from' and 'to'.
  * }
@@ -177,7 +177,7 @@ function quick_adsense_get_setting_range( $field ) {
 function quick_adsense_import_validate( array $settings ) {
 	$allowed         = quick_adsense_get_allowed_setting_fields();
 	$code_fields     = quick_adsense_get_ad_code_fields();
-	$existing        = get_option( 'quick_adsense_settings', [] );
+	$existing        = \QuickAdsense\Settings::get_raw( [] );
 	$existing        = is_array( $existing ) ? $existing : [];
 	$may_update_code = current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
 	$valid           = [];
@@ -304,63 +304,57 @@ function quick_adsense_import_validate( array $settings ) {
 /**
  * Add a settings page link to the plugin listing in the plugins admin page.
  */
-add_action(
-	'plugin_action_links_quick-adsense/quick-adsense.php',
-	function ( $links ) {
-		$links = array_merge(
-			[ '<a href="' . esc_url( admin_url( '/admin.php?page=quick-adsense' ) ) . '">' . esc_html__( 'Settings', 'quick-adsense' ) . '</a>' ],
-			$links
-		);
-		return $links;
-	}
-);
+function quick_adsense_add_settings_action_link( $links ) {
+	$links = array_merge(
+		[ '<a href="' . esc_url( admin_url( '/admin.php?page=quick-adsense' ) ) . '">' . esc_html__( 'Settings', 'quick-adsense' ) . '</a>' ],
+		$links
+	);
+	return $links;
+}
+add_action( 'plugin_action_links_quick-adsense/quick-adsense.php', 'quick_adsense_add_settings_action_link' );
 
 /**
  * Create the Admin menu entry for the settings page.
  */
-add_action(
-	'admin_menu',
-	function () {
-		add_menu_page(
-			__( 'Quick Adsense Options', 'quick-adsense' ),
-			'Quick Adsense', // Brand name: not translated, because core derives admin page hook suffixes from it.
-			'manage_options',
-			'quick-adsense',
-			function () {
-				// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
-				// Contains textareas which need to allow output of scripts, iframes etc necessary to output ads and trackers.
-				echo quick_adsense_load_file( 'templates/page-settings.php' );
-				// phpcs:enable
-			}
-		);
-		// Explicit first submenu so the top-level entry keeps opening the settings page (C-8).
-		add_submenu_page( 'quick-adsense', __( 'Quick Adsense Options', 'quick-adsense' ), __( 'Settings', 'quick-adsense' ), 'manage_options', 'quick-adsense' );
-	}
-);
+function quick_adsense_register_admin_menu() {
+	add_menu_page(
+		__( 'Quick Adsense Options', 'quick-adsense' ),
+		'Quick Adsense', // Brand name: not translated, because core derives admin page hook suffixes from it.
+		'manage_options',
+		'quick-adsense',
+		function () {
+			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
+			// Contains textareas which need to allow output of scripts, iframes etc necessary to output ads and trackers.
+			echo quick_adsense_load_file( 'templates/page-settings.php' );
+			// phpcs:enable
+		}
+	);
+	// Explicit first submenu so the top-level entry keeps opening the settings page (C-8).
+	add_submenu_page( 'quick-adsense', __( 'Quick Adsense Options', 'quick-adsense' ), __( 'Settings', 'quick-adsense' ), 'manage_options', 'quick-adsense' );
+}
+add_action( 'admin_menu', 'quick_adsense_register_admin_menu' );
 
 /**
  * Add scripts and styles for Settings page.
  */
-add_action(
-	'admin_enqueue_scripts',
-	function ( $hook ) {
-		global $wp_scripts;
-		if ( ( 'toplevel_page_quick-adsense' === $hook ) && ( current_user_can( 'manage_options' ) ) ) {
-			wp_enqueue_script( 'quick-adsense-chart-scripts', plugins_url( '../assets/js/chart.min.js', __FILE__ ), [], '3.7.1', false );
-			wp_enqueue_style( 'quick-adsense-admin-styles', plugins_url( '../assets/css/admin.css', __FILE__ ), [], QUICK_ADSENSE_VERSION );
-			wp_enqueue_script( 'quick-adsense-admin-scripts', plugins_url( '../assets/js/admin.js', __FILE__ ), [ 'jquery', 'jquery-ui-core', 'jquery-ui-tabs', 'wp-util', 'wp-i18n' ], QUICK_ADSENSE_VERSION, false );
-			wp_set_script_translations( 'quick-adsense-admin-scripts', 'quick-adsense' );
-			wp_localize_script(
-				'quick-adsense-admin-scripts',
-				'quick_adsense',
-				[
-					'ajax_url' => admin_url( 'admin-ajax.php' ),
-					'nonce'    => wp_create_nonce( 'quick-adsense-nonce' ),
-				]
-			);
-		}
+function quick_adsense_admin_enqueue_settings_assets( $hook ) {
+	global $wp_scripts;
+	if ( ( 'toplevel_page_quick-adsense' === $hook ) && ( current_user_can( 'manage_options' ) ) ) {
+		wp_enqueue_script( 'quick-adsense-chart-scripts', plugins_url( '../assets/js/chart.min.js', __FILE__ ), [], '3.7.1', false );
+		wp_enqueue_style( 'quick-adsense-admin-styles', plugins_url( '../assets/css/admin.css', __FILE__ ), [], QUICK_ADSENSE_VERSION );
+		wp_enqueue_script( 'quick-adsense-admin-scripts', plugins_url( '../assets/js/admin.js', __FILE__ ), [ 'jquery', 'jquery-ui-core', 'jquery-ui-tabs', 'wp-util', 'wp-i18n' ], QUICK_ADSENSE_VERSION, false );
+		wp_set_script_translations( 'quick-adsense-admin-scripts', 'quick-adsense' );
+		wp_localize_script(
+			'quick-adsense-admin-scripts',
+			'quick_adsense',
+			[
+				'ajax_url' => admin_url( 'admin-ajax.php' ),
+				'nonce'    => wp_create_nonce( 'quick-adsense-nonce' ),
+			]
+		);
 	}
-);
+}
+add_action( 'admin_enqueue_scripts', 'quick_adsense_admin_enqueue_settings_assets' );
 
 /**
  * Hide the tabs until admin.js has built them, so a visitor with JavaScript never sees the unstyled form.
@@ -369,165 +363,161 @@ add_action(
  * @param string $classes Space-separated body classes.
  * @return string
  */
-add_filter(
-	'admin_body_class',
-	function ( $classes ) {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( $screen && 'toplevel_page_quick-adsense' === $screen->id && current_user_can( 'manage_options' ) ) {
-			$classes .= ' qa-js-loading';
-		}
-		return $classes;
+function quick_adsense_admin_body_class( $classes ) {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( $screen && 'toplevel_page_quick-adsense' === $screen->id && current_user_can( 'manage_options' ) ) {
+		$classes .= ' qa-js-loading';
 	}
-);
+	return $classes;
+}
+add_filter( 'admin_body_class', 'quick_adsense_admin_body_class' );
 
 /**
  * Show the form when JavaScript is off (the qa-js-loading class is only removed by admin.js).
  */
-add_action(
-	'admin_head-toplevel_page_quick-adsense',
-	function () {
-		if ( current_user_can( 'manage_options' ) ) {
-			echo '<noscript><style>.qa-js-loading #quick_adsense_settings_tabs{display:flex}</style></noscript>' . "\n";
-		}
+function quick_adsense_admin_head_noscript_style() {
+	if ( current_user_can( 'manage_options' ) ) {
+		echo '<noscript><style>.qa-js-loading #quick_adsense_settings_tabs{display:flex}.qa-help-toggle{display:none}</style></noscript>' . "\n";
 	}
-);
+}
+add_action( 'admin_head-toplevel_page_quick-adsense', 'quick_adsense_admin_head_noscript_style' );
 
 /**
  * Register settings and sections.
  */
-add_action(
-	'admin_init',
-	function () {
-		if ( current_user_can( 'manage_options' ) ) {
-			register_setting(
-				'quick_adsense_settings',
-				'quick_adsense_settings',
-				[
-					'type'              => 'array',
-					'sanitize_callback' => 'quick_adsense_sanitize_settings',
-				]
-			);
-			$settings = get_option( 'quick_adsense_settings' );
-			if ( false === $settings ) {
-				// A missing option row: start from an empty array instead of PHP's deprecated false-to-array conversion.
-				$settings = [];
+function quick_adsense_register_settings_sections() {
+	if ( current_user_can( 'manage_options' ) ) {
+		register_setting(
+			'quick_adsense_settings',
+			'quick_adsense_settings',
+			[
+				'type'              => 'array',
+				'sanitize_callback' => 'quick_adsense_sanitize_settings',
+			]
+		);
+		$settings = \QuickAdsense\Settings::get_raw();
+		if ( false === $settings ) {
+			// A missing option row: start from an empty array instead of PHP's deprecated false-to-array conversion.
+			$settings = [];
+		}
+		$settings['alignment_options'] = [
+			[
+				'text'  => __( 'Left', 'quick-adsense' ),
+				'value' => '1',
+			],
+			[
+				'text'  => __( 'Center', 'quick-adsense' ),
+				'value' => '2',
+			],
+			[
+				'text'  => __( 'Right', 'quick-adsense' ),
+				'value' => '3',
+			],
+			[
+				'text'  => __( 'None', 'quick-adsense' ),
+				'value' => '4',
+			],
+		];
+		add_settings_section(
+			'quick_adsense_general',
+			'',
+			function () use ( $settings ) {
+				echo wp_kses(
+					quick_adsense_load_file( 'templates/section-general.php', $settings ),
+					quick_adsense_get_allowed_admin_html()
+				);
+			},
+			'quick-adsense-general'
+		);
+		$settings['location'] = 'onpost';
+		add_settings_section(
+			'quick_adsense_onpost',
+			'',
+			function () use ( $settings ) {
+				// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
+				// Contains textareas which need to allow output of scripts, iframes etc necessary to output ads and trackers.
+				echo quick_adsense_load_file( 'templates/section-onpost-content.php', $settings );
+				// phpcs:enable
+			},
+			'quick-adsense-onpost'
+		);
+		$settings['location'] = 'widgets';
+		add_settings_section(
+			'quick_adsense_widgets',
+			'',
+			function () use ( $settings ) {
+				// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
+				// Contains textareas which need to allow output of scripts, iframes etc necessary to output ads and trackers.
+				echo quick_adsense_load_file( 'templates/section-widgets.php', $settings );
+				// phpcs:enable
+			},
+			'quick-adsense-widgets'
+		);
+		$settings['location'] = 'header_footer_codes';
+		add_settings_section(
+			'quick_adsense_header_footer_codes',
+			'',
+			function () use ( $settings ) {
+				// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
+				// Contains textareas which need to allow output of scripts, iframes etc necessary to output ads and trackers.
+				echo quick_adsense_load_file( 'templates/section-header-footer.php', $settings );
+				// phpcs:enable					
+			},
+			'quick-adsense-header-footer-codes'
+		);
+	}
+}
+add_action( 'admin_init', 'quick_adsense_register_settings_sections' );
+
+/**
+ * Ajax handler that resets the statistics of one ad.
+ */
+function quick_adsense_ajax_reset_stats() {
+	if ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['nonce'] ), 'quick-adsense-nonce' ) && ( isset( $_POST['index'] ) ) && ( current_user_can( 'manage_options' ) ) ) {
+		$index = quick_adsense_validate_ad_index( sanitize_text_field( wp_unslash( $_POST['index'] ) ) );
+		if ( false !== $index ) {
+			delete_option( 'quick_adsense_onpost_ad_' . $index . '_stats' );
+			wp_send_json_success();
+		}
+	}
+	wp_send_json_error();
+}
+add_action( 'wp_ajax_quick_adsense_onpost_ad_reset_stats', 'quick_adsense_ajax_reset_stats' );
+
+
+/**
+ * Ajax handler that returns the statistics chart of one ad.
+ */
+function quick_adsense_ajax_get_stats_chart() {
+	if ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['nonce'] ), 'quick-adsense-nonce' ) && ( isset( $_POST['index'] ) ) && ( current_user_can( 'manage_options' ) ) ) {
+		$index = quick_adsense_validate_ad_index( sanitize_text_field( wp_unslash( $_POST['index'] ) ) );
+		if ( false === $index ) {
+			wp_send_json_error();
+		}
+		$stats      = get_option( 'quick_adsense_onpost_ad_' . $index . '_stats' );
+		$stats_data = [];
+		for ( $i = 0; $i < 30; $i++ ) {
+			$clicks      = 0;
+			$impressions = 0;
+			if ( isset( $stats ) && is_array( $stats ) && isset( $stats[ gmdate( 'dmY', strtotime( '-' . $i . ' day' ) ) ] ) ) {
+				$clicks      = $stats[ gmdate( 'dmY', strtotime( '-' . $i . ' day' ) ) ]['c'];
+				$impressions = $stats[ gmdate( 'dmY', strtotime( '-' . $i . ' day' ) ) ]['i'];
 			}
-			$settings['alignment_options'] = [
-				[
-					'text'  => __( 'Left', 'quick-adsense' ),
-					'value' => '1',
-				],
-				[
-					'text'  => __( 'Center', 'quick-adsense' ),
-					'value' => '2',
-				],
-				[
-					'text'  => __( 'Right', 'quick-adsense' ),
-					'value' => '3',
-				],
-				[
-					'text'  => __( 'None', 'quick-adsense' ),
-					'value' => '4',
-				],
+			$stats_data[] = [
+				'x'  => gmdate( 'm/d/Y', strtotime( '-' . $i . ' day' ) ),
+				'y'  => $impressions,
+				'y1' => $clicks,
 			];
-			add_settings_section(
-				'quick_adsense_general',
-				'',
-				function () use ( $settings ) {
-					echo wp_kses(
-						quick_adsense_load_file( 'templates/section-general.php', $settings ),
-						quick_adsense_get_allowed_html()
-					);
-				},
-				'quick-adsense-general'
-			);
-			$settings['location'] = 'onpost';
-			add_settings_section(
-				'quick_adsense_onpost',
-				'',
-				function () use ( $settings ) {
-					// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
-					// Contains textareas which need to allow output of scripts, iframes etc necessary to output ads and trackers.
-					echo quick_adsense_load_file( 'templates/section-onpost-content.php', $settings );
-					// phpcs:enable
-				},
-				'quick-adsense-onpost'
-			);
-			$settings['location'] = 'widgets';
-			add_settings_section(
-				'quick_adsense_widgets',
-				'',
-				function () use ( $settings ) {
-					// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
-					// Contains textareas which need to allow output of scripts, iframes etc necessary to output ads and trackers.
-					echo quick_adsense_load_file( 'templates/section-widgets.php', $settings );
-					// phpcs:enable
-				},
-				'quick-adsense-widgets'
-			);
-			$settings['location'] = 'header_footer_codes';
-			add_settings_section(
-				'quick_adsense_header_footer_codes',
-				'',
-				function () use ( $settings ) {
-					// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
-					// Contains textareas which need to allow output of scripts, iframes etc necessary to output ads and trackers.
-					echo quick_adsense_load_file( 'templates/section-header-footer.php', $settings );
-					// phpcs:enable					
-				},
-				'quick-adsense-header-footer-codes'
-			);
 		}
+		wp_send_json_success(
+			quick_adsense_load_file(
+				'templates/block-stats-chart.php',
+				[
+					'stats_data' => wp_json_encode( $stats_data ),
+				]
+			)
+		);
 	}
-);
-
-add_action(
-	'wp_ajax_quick_adsense_onpost_ad_reset_stats',
-	function () {
-		if ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['nonce'] ), 'quick-adsense-nonce' ) && ( isset( $_POST['index'] ) ) && ( current_user_can( 'manage_options' ) ) ) {
-			$index = quick_adsense_validate_ad_index( sanitize_text_field( wp_unslash( $_POST['index'] ) ) );
-			if ( false !== $index ) {
-				delete_option( 'quick_adsense_onpost_ad_' . $index . '_stats' );
-				wp_send_json_success();
-			}
-		}
-		wp_send_json_error();
-	}
-);
-
-
-add_action(
-	'wp_ajax_quick_adsense_onpost_ad_get_stats_chart',
-	function () {
-		if ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_key( $_POST['nonce'] ), 'quick-adsense-nonce' ) && ( isset( $_POST['index'] ) ) && ( current_user_can( 'manage_options' ) ) ) {
-			$index = quick_adsense_validate_ad_index( sanitize_text_field( wp_unslash( $_POST['index'] ) ) );
-			if ( false === $index ) {
-				wp_send_json_error();
-			}
-			$stats      = get_option( 'quick_adsense_onpost_ad_' . $index . '_stats' );
-			$stats_data = [];
-			for ( $i = 0; $i < 30; $i++ ) {
-				$clicks      = 0;
-				$impressions = 0;
-				if ( isset( $stats ) && is_array( $stats ) && isset( $stats[ gmdate( 'dmY', strtotime( '-' . $i . ' day' ) ) ] ) ) {
-					$clicks      = $stats[ gmdate( 'dmY', strtotime( '-' . $i . ' day' ) ) ]['c'];
-					$impressions = $stats[ gmdate( 'dmY', strtotime( '-' . $i . ' day' ) ) ]['i'];
-				}
-				$stats_data[] = [
-					'x'  => gmdate( 'm/d/Y', strtotime( '-' . $i . ' day' ) ),
-					'y'  => $impressions,
-					'y1' => $clicks,
-				];
-			}
-			wp_send_json_success(
-				quick_adsense_load_file(
-					'templates/block-stats-chart.php',
-					[
-						'stats_data' => wp_json_encode( $stats_data ),
-					]
-				)
-			);
-		}
-		wp_send_json_error();
-	}
-);
+	wp_send_json_error();
+}
+add_action( 'wp_ajax_quick_adsense_onpost_ad_get_stats_chart', 'quick_adsense_ajax_get_stats_chart' );
