@@ -108,6 +108,23 @@ jobs:
           cp "${ZIP}" "${RUNNER_TEMP}/${SLUG}.zip"
           echo "Release asset: ${RUNNER_TEMP}/${SLUG}.zip (built from ${ZIP##*/})"
 
+      # Installs the latest published release, applies each of the 20 user
+      # configs, swaps in this build and compares the front end and the stored
+      # options. A failure blocks the release (no continue-on-error).
+      - name: Upgrade-path regression (latest release -> this build)
+        shell: bash
+        run: |
+          PREVIOUS="$(curl -fsSL "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&slug=${SLUG}" | jq -r '.version')"
+          if [[ -z "${PREVIOUS}" || "${PREVIOUS}" == "null" ]]; then
+            echo "::error::Could not read the latest published version from the wordpress.org API"
+            exit 1
+          fi
+          if [[ "${PREVIOUS}" == "${VERSION}" ]]; then
+            echo "::notice::${VERSION} is already published on wordpress.org; skipping the upgrade-path regression"
+            exit 0
+          fi
+          node scripts/upgrade-regression.mjs --from "${PREVIOUS}" --to "${RUNNER_TEMP}/${SLUG}.zip"
+
       - name: Build Playground bundle
         run: bash bin/build-playground-bundle.sh "${RUNNER_TEMP}/${SLUG}.zip" "${RUNNER_TEMP}/${SLUG}-playground.zip"
 

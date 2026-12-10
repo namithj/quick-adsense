@@ -25,3 +25,19 @@ composer test:configs   # or: bin/test-user-configs.sh
 It installs a throwaway WordPress core into `.cache/wp-core/` and never touches
 the real site. See [user-configs/README.md](user-configs/README.md) for the
 config format, the coverage table and the snapshot policy.
+
+## Upgrade-path regression (R03)
+
+Installs the previous release in a throwaway Playground site, applies each user
+config, swaps in a new build and checks that the ad markup (QAFX markers), page
+health and stored options are unchanged. Needs Node 22+ and network access.
+
+```sh
+bash bin/build-release.sh /tmp/qa-build
+node scripts/upgrade-regression.mjs --from 2.11.0 --to /tmp/qa-build/quick-adsense-<version>.zip
+# options: --from-zip <old.zip>, --configs 05,12, --keep, --expect-fail
+```
+
+The old release is cached in `.cache/upgrade-regression/`. The full run takes
+about 12 minutes; `--expect-fail` inverts the exit code (used to prove the check
+can fail). Base configs and anonymous visitors only; no variants.
