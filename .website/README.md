@@ -4,7 +4,7 @@ The site uses plain HTML and CSS. The contact form has a small browser script an
 
 ## Working on a milestone
 
-At kickoff, review the planned plugin changes against the homepage, lessons, screenshots, and PHP reference links. Include any needed website updates in the same milestone. Teach features that will ship with the release and use the labels readers see in WordPress. Capture lesson screenshots from a staging site or the seeded WordPress Playground, with sample ad code and IDs only. Replace the matching WebP in `public/assets/images/lessons/` when the UI changes. Keep the written steps complete, and include descriptive alt text, a caption, and a full-size link.
+At kickoff, review the planned plugin changes against the homepage, lessons, screenshots, and PHP reference links. Include any needed website updates in the same milestone. Teach features that will ship with the release and use the labels readers see in WordPress. Regenerate the lesson screenshots from the seeded WordPress Playground (sample ad code and IDs only) with `npm run lesson-assets --prefix tests/e2e` from the plugin root; it rewrites the WebPs in `public/assets/images/lessons/` (needs `npm ci --prefix .website` for `sharp`). Set the plugin header version to the release first if an image shows it. Keep the written steps complete, and include descriptive alt text, a caption, and a full-size link.
 
 - `public/index.html` is the marketing homepage.
 - `public/how-to/index.html` is the course. The build publishes each lesson under `/learn/` and keeps the full course at `/how-to/`. Add lessons to both the outline and the body of the course, and keep existing anchors stable.
