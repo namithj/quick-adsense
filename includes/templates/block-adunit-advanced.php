@@ -5,13 +5,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $quick_adsense_adunit_index = quick_adsense_get_value( $quick_adsense_template_args, 'adunit_index' );
 $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_args, 'location' );
+$quick_adsense_help_slug    = 'targeting-' . $quick_adsense_location . '-' . $quick_adsense_adunit_index;
 ?>
-<div class="qa-help-row">
+<fieldset class="qa-fieldset quick_adsense_<?php echo esc_attr( $quick_adsense_location ); ?>_adunits_device_controls">
+	<legend class="qa-help-row"><b><?php esc_html_e( 'Hide by Device Type:', 'quick-adsense' ); ?></b> <?php echo wp_kses( quick_adsense_get_help_toggle( $quick_adsense_help_slug, __( 'Targeting', 'quick-adsense' ) ), quick_adsense_get_allowed_admin_html() ); ?></legend>
 	<?php
 	echo wp_kses(
-		quick_adsense_get_help(
-			'targeting-' . $quick_adsense_location . '-' . $quick_adsense_adunit_index,
-			__( 'Targeting', 'quick-adsense' ),
+		quick_adsense_get_help_panel(
+			$quick_adsense_help_slug,
 			[
 				__( 'Tick a box to hide this ad from those visitors. With nothing ticked the ad shows to everyone.', 'quick-adsense' ),
 			],
@@ -25,9 +26,6 @@ $quick_adsense_location     = quick_adsense_get_value( $quick_adsense_template_a
 		quick_adsense_get_allowed_admin_html()
 	);
 	?>
-</div>
-<fieldset class="qa-fieldset quick_adsense_<?php echo esc_attr( $quick_adsense_location ); ?>_adunits_device_controls">
-	<legend><b><?php esc_html_e( 'Hide by Device Type:', 'quick-adsense' ); ?></b></legend>
 	<?php
 	echo wp_kses(
 		quickadsense_get_control(

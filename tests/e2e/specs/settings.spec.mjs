@@ -147,9 +147,9 @@ test.describe( 'Settings page accessibility', () => {
 		}
 		await expect( save ).toBeFocused();
 		await Promise.all( [ page.waitForNavigation(), page.keyboard.press( 'Enter' ) ] );
-		// options.php redirects back to the page (Playground's cookie redirect then drops "settings-updated=true",
-		// which is why the "Settings saved." notice itself cannot be asserted here): no error, value stored.
+		// options.php redirects back to the page with the "Settings saved." notice: no error, value stored.
 		await expect( page ).toHaveURL( /page=quick-adsense/ );
+		await expect( page.locator( '.notice-success, .updated' ).filter( { hasText: 'Settings saved.' } ) ).toBeVisible();
 		await expect( page.locator( '.notice-error, .error' ) ).toHaveCount( 0 );
 		await page.reload();
 		await page.getByRole( 'tab', { name: 'Ads on Post Body' } ).click();
@@ -200,6 +200,7 @@ test.describe( 'Settings page without JavaScript', () => {
 			page.locator( 'form input[type="submit"]' ).first().click(),
 		] );
 		await expect( page.locator( '#quick_adsense_settings_tabs' ) ).toBeVisible();
+		await expect( page.locator( '.notice-success, .updated' ).filter( { hasText: 'Settings saved.' } ) ).toBeVisible();
 		await expect( page.locator( '.notice-error, .error' ) ).toHaveCount( 0 );
 	} );
 } );

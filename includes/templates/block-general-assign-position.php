@@ -4,14 +4,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div class="quick_adsense_block">
-	<div class="quick_adsense_block_labels" id="quick_adsense_assign_position_label"><?php echo quick_adsense_kses_inline( __( 'Assign position<br />(Default)', 'quick-adsense' ) ); ?></div>
+	<div class="quick_adsense_block_labels qa-help-row"><span id="quick_adsense_assign_position_label"><?php echo quick_adsense_kses_inline( __( 'Assign position<br />(Default)', 'quick-adsense' ) ); ?></span> <?php echo wp_kses( quick_adsense_get_help_toggle( 'positions', __( 'Positions', 'quick-adsense' ) ), quick_adsense_get_allowed_admin_html() ); ?></div>
 	<div class="quick_adsense_block_controls" role="group" aria-labelledby="quick_adsense_assign_position_label">
 		<div class="qa-help-row">
 			<?php
 			echo wp_kses(
-				quick_adsense_get_help(
+				quick_adsense_get_help_panel(
 					'positions',
-					__( 'Positions', 'quick-adsense' ),
 					[
 						__( 'Tick a position to show an ad there, then choose which ad (Ads1 to Ads10) goes in it.', 'quick-adsense' ),
 						__( 'A position set to "Random Ads" shows nothing. To show a random ad, add the <code>&lt;!--RndAds--&gt;</code> quicktag marker to the post where you want it.', 'quick-adsense' ),

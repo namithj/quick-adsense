@@ -304,8 +304,33 @@ function quick_adsense_kses_inline( $html ) {
  * @return string Markup for the button and the panel.
  */
 function quick_adsense_get_help( $slug, $title, $paragraphs, $items = [] ) {
-	$panel_id = 'qa-help-' . sanitize_html_class( $slug );
-	$body     = '';
+	return quick_adsense_get_help_toggle( $slug, $title ) . quick_adsense_get_help_panel( $slug, $paragraphs, $items );
+}
+
+/**
+ * The "?" button of a help disclosure, for placing inline next to a label (for example in a legend).
+ *
+ * @param string $slug  Unique id suffix of the panel it controls.
+ * @param string $title Short help topic, used in the button's accessible name.
+ * @return string Markup for the button.
+ */
+function quick_adsense_get_help_toggle( $slug, $title ) {
+	return '<button type="button" class="qa-help-toggle" aria-expanded="false" aria-controls="' . esc_attr( 'qa-help-' . sanitize_html_class( $slug ) ) . '"><span class="dashicons dashicons-editor-help" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html(
+		/* translators: %s: help topic, for example "Positions". */
+		sprintf( __( 'Help: %s', 'quick-adsense' ), $title )
+	) . '</span></button>';
+}
+
+/**
+ * The panel of a help disclosure, shown and hidden by its "?" button.
+ *
+ * @param string $slug       Unique id suffix for the panel.
+ * @param array  $paragraphs Translated paragraphs (simple inline markup allowed).
+ * @param array  $items      Optional translated list items (simple inline markup allowed).
+ * @return string Markup for the panel.
+ */
+function quick_adsense_get_help_panel( $slug, $paragraphs, $items = [] ) {
+	$body = '';
 	foreach ( $paragraphs as $paragraph ) {
 		$body .= '<p>' . quick_adsense_kses_inline( $paragraph ) . '</p>';
 	}
@@ -316,10 +341,7 @@ function quick_adsense_get_help( $slug, $title, $paragraphs, $items = [] ) {
 		}
 		$body .= '</ul>';
 	}
-	return '<button type="button" class="qa-help-toggle" aria-expanded="false" aria-controls="' . esc_attr( $panel_id ) . '"><span class="dashicons dashicons-editor-help" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html(
-		/* translators: %s: help topic, for example "Positions". */
-		sprintf( __( 'Help: %s', 'quick-adsense' ), $title )
-	) . '</span></button><div id="' . esc_attr( $panel_id ) . '" class="qa-help">' . $body . '</div>';
+	return '<div id="' . esc_attr( 'qa-help-' . sanitize_html_class( $slug ) ) . '" class="qa-help">' . $body . '</div>';
 }
 
 /**

@@ -121,6 +121,7 @@ Please send feedback through the [Quick Adsense support forum](https://wordpress
 * New: "?" help on the settings page for positions, quicktag markers, the ads-per-page limit and targeting.
 * Improved: the settings page is easier to use with a keyboard and screen reader. Every field is labelled, the "Show All" buttons work with the keyboard, and colour contrast is better.
 * Developers: new filters and an action for ads, and every hook callback now has a name, so it can be removed. See the hooks guide at quickadsense.com/docs/hooks/.
+* Fix: saving the settings now shows "Settings saved." (or any error) at the top of the page.
 * Tested with WordPress 7.2.
 
 = 2.11.0 =
