@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpdocumentor configVersion="3" xmlns="https://www.phpdoc.org">
+  <title>Quick Adsense PHP Reference</title>
+  <paths>
+    <output>dist/docs/api</output>
+    <cache>.cache/phpdoc</cache>
+  </paths>
+  <version number="latest">
+    <api>
+      <source dsn="..">
+        <path>quick-adsense.php</path>
+        <path>includes</path>
+      </source>
+      <ignore>
+        <path>includes/vendor/**/*</path>
+        <path>includes/templates/**/*</path>
+      </ignore>
+    </api>
+  </version>
+</phpdocumentor>

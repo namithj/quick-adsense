@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  {% block head %}
+    <title>{% block title %}{{ node.name|default('PHP reference') }} · Quick Adsense{% endblock %}</title>
+  {% endblock %}
+  {{ renderBaseUrlHeader() }}
+  <link rel="icon" href="/assets/images/icon-128x128.png">
+  <link rel="stylesheet" href="/assets/css/php-reference.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/fuse.js@3.4.6" integrity="sha384-N7W6yW5M/zuNrzblCBxN3u6wuPse7nvQ9YQR7c75VbzBuUcJDBiq7eP3Zda3jBTA" crossorigin="anonymous"></script>
+  <script defer src="js/template.js"></script>
+  <script defer src="js/search.js"></script>
+  <script defer src="js/searchIndex.js"></script>
+</head>
+<body class="php-reference" id="top">
+  {% set headerSource %}{% include 'site-header.html.twig' %}{% endset %}
+  {{ headerSource|replace({'href="/docs/"': 'href="/docs/" aria-current="location"', '#main': target_path ~ '#main'})|raw }}
+  <main id="main" tabindex="-1" class="wrap page phpdocumentor">
+    <div class="reference-toolbar">
+      <nav class="docs-nav" aria-label="Documentation">
+        <a href="/docs/">Docs overview</a>
+        <a href="/docs/api/" aria-current="{{ target_path == 'index.html' ? 'page' : 'location' }}">PHP reference</a>
+        <a href="/docs/hooks/">WordPress hooks</a>
+      </nav>
+      {% include 'components/search.html.twig' %}
+    </div>
+    {% include 'components/search-results.html.twig' %}
+    {% block main_heading %}<h1 class="visually-hidden">{{ node.name|default('PHP reference') }}</h1>{% endblock %}
+    <div class="reference-layout">
+      {% include 'components/sidebar.html.twig' %}
+      <div class="phpdocumentor-content">
+        {% if block('on_this_page') is defined %}
+          <section>{{ block('content') }}</section>
+          <section class="phpdocumentor-on-this-page__sidebar">{{ block('on_this_page') }}</section>
+        {% else %}
+          {{ block('content') }}
+        {% endif %}
+      </div>
+    </div>
+  </main>
+  {% include 'site-footer.html.twig' %}
+</body>
+</html>

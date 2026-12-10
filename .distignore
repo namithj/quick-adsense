@@ -10,6 +10,7 @@
 /.github
 /.vscode
 /.wordpress-org
+/.website
 /.cache
 /.distignore
 /.gitattributes

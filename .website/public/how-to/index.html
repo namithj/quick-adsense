@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn Quick Adsense step by step. Place your first ad, then work through manual markers, targeting, local stats, backups, migration, and troubleshooting.">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#faf9f6">
+  <title>How to use Quick Adsense · 12 practical lessons</title>
+  <link rel="icon" href="/assets/images/icon-128x128.png">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+  <!-- site-header -->
+  <main id="main" tabindex="-1" class="wrap page">
+    <header class="page-intro">
+      <h1>How to use Quick Adsense</h1>
+      <p class="lead">Use a staging site or the WordPress Playground demo. The lessons use sample ads while you learn placement, targeting, and maintenance.</p>
+      <a href="/learn/">Browse the standalone lessons</a>
+    </header>
+    <div class="course-layout">
+      <nav class="course-nav" aria-label="Course outline">
+        <h2>Course outline</h2>
+        <div class="course-nav-group">
+          <p>Foundations</p>
+          <ol start="1">
+            <li><a href="#install">Install the plugin and set up a practice post</a></li>
+            <li><a href="#first-ad">Place your first automatic ad</a></li>
+            <li><a href="#paragraphs">Place ads after paragraphs or images</a></li>
+          </ol>
+        </div>
+        <div class="course-nav-group">
+          <p>Placement and setup</p>
+          <ol start="4">
+            <li><a href="#sidebar">Add a sidebar ad</a></li>
+            <li><a href="#markers">Choose the exact spot in a post</a></li>
+            <li><a href="#auto-ads">Set up Auto ads and site-wide scripts</a></li>
+            <li><a href="#ads-txt">Check your ads.txt file</a></li>
+          </ol>
+        </div>
+        <div class="course-nav-group">
+          <p>Targeting and measurement</p>
+          <ol start="8">
+            <li><a href="#targeting">Target devices, visitors, and countries</a></li>
+            <li><a href="#stats">Read the local ad stats</a></li>
+          </ol>
+        </div>
+        <div class="course-nav-group">
+          <p>Maintenance and troubleshooting</p>
+          <ol start="10">
+            <li><a href="#back-up">Back up and restore settings</a></li>
+            <li><a href="#migrate">Move your setup to another site</a></li>
+            <li><a href="#troubleshoot">Trace a missing ad</a></li>
+          </ol>
+        </div>
+      </nav>
+      <div class="lessons">
+        <section class="course-module" aria-labelledby="module-0">
+          <h2 id="module-0">Foundations</h2>
+          <article class="lesson" id="install">
+            <p class="eyebrow">Lesson 1</p>
+            <h3>Install the plugin and set up a practice post</h3>
+            <p>Open Quick Adsense and prepare a post for the exercises.</p>
+            <ol class="steps">
+              <li>On a staging WordPress site, open <strong>Plugins → Add New Plugin</strong>. Search for <strong>Quick Adsense</strong>, choose <strong>Install Now</strong>, then choose <strong>Activate</strong>.</li>
+              <li>In the admin menu, open <strong>Quick Adsense</strong>. The settings screen has tabs for <strong>Settings</strong>, <strong>Ads on Post Body</strong>, <strong>Sidebar Widget</strong>, and <strong>Header / Footer Codes</strong>.</li>
+              <li>Publish a practice post with four short paragraphs and an image. Open its public URL in another tab. You can also use the <a href="https://wordpress.org/plugins/quick-adsense/?preview=1">WordPress Playground demo</a>. It starts with sample ads already configured.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/install.webp" width="1374" height="140" alt="The active Quick Adsense plugin row in Installed Plugins, with Settings and Deactivate links." loading="lazy" decoding="async">
+              <figcaption>After activation, choose Settings in the Quick Adsense row or use the Quick Adsense entry in the admin menu. <a href="/assets/images/lessons/install.webp">Enlarge the Installed Plugins screenshot</a>.</figcaption>
+            </figure>
+            <p>Use an administrator account that can save unfiltered HTML for exercises that paste ad code. Continue with a sample ad while you learn.</p>
+            <div class="exercise">
+              <p><strong>Try it.</strong> Find the tab for pasting in-post ad code and the section that controls the automatic positions.</p>
+              <details><summary>Check your answer</summary><p>Paste ad code in Ads on Post Body. Find the automatic positions under Settings → Assign position (Default).</p></details>
+            </div>
+          </article>
+          <article class="lesson" id="first-ad">
+            <p class="eyebrow">Lesson 2</p>
+            <h3>Place your first automatic ad</h3>
+            <p>Place a sample ad before the first paragraph of a test post.</p>
+            <ol class="steps">
+              <li>Open <strong>Quick Adsense → Ads on Post Body</strong>. In <strong>Ads1</strong>, paste <code>&lt;div&gt;Sample ad placement&lt;/div&gt;</code> and choose <strong>Save Changes</strong>.</li>
+              <li>In <strong>Settings → Appearance</strong>, enable <strong>Posts</strong>. In <strong>Assign position (Default)</strong>, check <strong>Beginning of Post</strong> and select <strong>Ads1</strong> on that row. Leave other positions off for this exercise, then save.</li>
+              <li>Open the published post while signed out. If you use a page cache, purge it first. You should see “Sample ad placement” before the first paragraph.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/first-ad.webp" width="575" height="59" alt="The checked Beginning of Post rule has Ads1 selected." loading="lazy" decoding="async">
+              <figcaption>In Assign position (Default), check Beginning of Post and choose Ads1 from the same row. <a href="/assets/images/lessons/first-ad.webp">Enlarge the beginning-of-post screenshot</a>.</figcaption>
+            </figure>
+            <div class="exercise">
+              <p><strong>Try it.</strong> Move the sample ad to the end of the post.</p>
+              <details><summary>Check your answer</summary><p>Clear Beginning of Post, check End of Post, and choose Ads1 on that row. Save and check that the sample now follows the content.</p></details>
+            </div>
+          </article>
+          <article class="lesson" id="paragraphs">
+            <p class="eyebrow">Lesson 3</p>
+            <h3>Place ads after paragraphs or images</h3>
+            <p>Place an ad after the second paragraph, then try a position tied to the first image.</p>
+            <ol class="steps">
+              <li>In <strong>Settings → Assign position (Default)</strong>, clear the position from the previous lesson. Enable the first <strong>after Paragraph</strong> row, choose <strong>Ads1</strong>, and select <strong>2</strong> in the paragraph-number list.</li>
+              <li>Save and open your practice post. Confirm the ad appears after the second paragraph. Try a shorter post. Select <strong>to End of Post if fewer paragraphs are found</strong> on that row if you want the fallback.</li>
+              <li>Clear the paragraph rule. Enable <strong>after Image</strong>, select <strong>Ads1</strong> and image <strong>1</strong>, and save. Check the exact placement on the public post with your theme’s image markup.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/paragraphs.webp" width="1098" height="59" alt="The after Paragraph rule has Ads1, paragraph 2, and the end-of-post fallback selected." loading="lazy" decoding="async">
+              <figcaption>Pick Ads1 and paragraph 2 in the first after Paragraph row. The screenshot also shows the optional fallback. <a href="/assets/images/lessons/paragraphs.webp">Enlarge the paragraph placement screenshot</a>.</figcaption>
+            </figure>
+            <div class="exercise">
+              <p><strong>Try it.</strong> Use a single rule on posts that range from one to several paragraphs. How can the ad still appear on the short ones?</p>
+              <details><summary>Check your answer</summary><p>Use Beginning of Post or End of Post, or enable the end-of-post fallback for the paragraph rule. The image rule needs the requested image.</p></details>
+            </div>
+          </article>
+        </section>
+        <section class="course-module" aria-labelledby="module-3">
+          <h2 id="module-3">Placement and setup</h2>
+          <article class="lesson" id="sidebar">
+            <p class="eyebrow">Lesson 4</p>
+            <h3>Add a sidebar ad</h3>
+            <p>Save code in a sidebar slot and add its widget to your theme.</p>
+            <ol class="steps">
+              <li>Open <strong>Quick Adsense → Sidebar Widget</strong>. Paste a sample ad into <strong>AdsWidget1</strong> and save. A widget becomes available once its slot contains code.</li>
+              <li>In a theme with widget areas, open <strong>Appearance → Widgets</strong>. Add <strong>AdsWidget1 (Quick Adsense)</strong> to a sidebar. If the block-based Widgets screen shows a <strong>Legacy Widget</strong> block, use it to select AdsWidget1, then update the widget area.</li>
+              <li>Visit a public page that uses that sidebar. Check how it appears on a phone. If your theme has no Widgets screen or sidebar, use a theme with widget areas for this exercise.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/sidebar.webp" width="870" height="185" alt="The AdsWidget1 text area contains sample ad code." loading="lazy" decoding="async">
+              <figcaption>Save the code in AdsWidget1 before adding that widget under Appearance → Widgets. <a href="/assets/images/lessons/sidebar.webp">Enlarge the sidebar slot screenshot</a>.</figcaption>
+            </figure>
+            <p class="related">PHP reference · <a href="/docs/api/classes/QuickAdsenseAdWidget.html">QuickAdsenseAdWidget</a></p>
+            <div class="exercise">
+              <p><strong>Try it.</strong> Where do you update the sidebar ad while keeping the sample ad inside the post?</p>
+              <details><summary>Check your answer</summary><p>Change AdsWidget1 on the Sidebar Widget tab. The Ads1 slot on Ads on Post Body has separate code.</p></details>
+            </div>
+          </article>
+          <article class="lesson" id="markers">
+            <p class="eyebrow">Lesson 5</p>
+            <h3>Choose the exact spot in a post</h3>
+            <p>Choose where an ad goes in one post and control that post’s automatic placements.</p>
+            <ol class="steps">
+              <li>Edit your practice post in WordPress. In the block editor, add a <strong>Custom HTML</strong> block between two paragraphs. Choose <strong>Edit code</strong> if WordPress shows that button. In the classic editor, use the <strong>Text</strong> tab.</li>
+              <li>Paste <code>&lt;!--Ads1--&gt;</code> to place your saved slot here. Add <code>&lt;!--OffDef--&gt;</code> on a new line in the same block to suppress the automatic in-post positions. If <strong>Update</strong> appears in the code editor, use it to apply the block edit.</li>
+              <li>Update the post and open its public URL. Check that the sample ad appears between the two paragraphs. The slot still needs code, eligible targeting, and room under the ad limit.</li>
+              <li>Try <code>&lt;!--OffWidget--&gt;</code> to hide Quick Adsense sidebar ads on this post. Use <code>&lt;!--NoAds--&gt;</code> to suppress in-post ads. Site-wide code in Header / Footer Codes is configured separately.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/markers.webp" width="1440" height="1092" alt="WordPress’s Custom HTML code editor shows Ads1 and OffDef as HTML comments on separate lines." loading="lazy" decoding="async">
+              <figcaption>The HTML tab in the Edit code panel shows both markers. Use Update here and save the post to apply them. <a href="/assets/images/lessons/markers.webp">Enlarge the Custom HTML screenshot</a>.</figcaption>
+            </figure>
+            <p>Use <code>&lt;!--RndAds--&gt;</code> to request a random eligible slot. Other single-position overrides include <code>&lt;!--OffMiddle--&gt;</code>, <code>&lt;!--OffEnd--&gt;</code>, <code>&lt;!--OffAfMore--&gt;</code>, and <code>&lt;!--OffBfLastPara--&gt;</code>.</p>
+            <p class="related">PHP reference · <a href="/docs/api/files/includes-content.html#function_quick_adsense_content_replace_ads">Marker replacement</a></p>
+            <div class="exercise">
+              <p><strong>Try it.</strong> Where would you switch off just an automatic Beginning of Post ad and keep the rest of the placements?</p>
+              <details><summary>Check your answer</summary><p>Add the exact marker <code>&lt;!--OffBegin--&gt;</code> to the post. You can still use the automatic positions and manual markers elsewhere on that post.</p></details>
+            </div>
+          </article>
+          <article class="lesson" id="auto-ads">
+            <p class="eyebrow">Lesson 6</p>
+            <h3>Set up Auto ads and site-wide scripts</h3>
+            <p>Put provider code in the page header or footer from WordPress.</p>
+            <ol class="steps">
+              <li>For Google AdSense Auto ads, choose your site and enable Auto ads in AdSense. Copy the code from your own account. Follow the <a href="https://support.google.com/adsense/answer/9261307">Google AdSense Auto ads setup guide</a> for that part.</li>
+              <li>Open <strong>Quick Adsense → Header / Footer Codes</strong>. Paste the AdSense snippet into <strong>Header Embed Code</strong>. Use <strong>Footer Embed Code</strong> for another provider only when its instructions call for the footer.</li>
+              <li>Save, purge the page cache if enabled, and view a public page’s source. Search for your snippet and confirm it appears once in the expected location. Use Google’s Auto ads preview to check provider-managed placements.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/auto-ads.webp" width="1377" height="1028" alt="Header Embed Code contains a sample AdSense loader and Footer Embed Code contains a separate script." loading="lazy" decoding="async">
+              <figcaption>Paste the AdSense loader in Header Embed Code. The sample publisher ID in the screenshot is for illustration. <a href="/assets/images/lessons/auto-ads.webp">Enlarge the header and footer screenshot</a>.</figcaption>
+            </figure>
+            <p>The screenshot uses a sample publisher ID. Copy your own code from your account when you set up ads for a real site.</p>
+            <div class="exercise">
+              <p><strong>Try it.</strong> Which setting should you use to place one specific ad after paragraph two?</p>
+              <details><summary>Check your answer</summary><p>Save the unit on Ads on Post Body and assign it using the after Paragraph setting. Header / Footer Codes runs the site-wide snippet.</p></details>
+            </div>
+          </article>
+          <article class="lesson" id="ads-txt">
+            <p class="eyebrow">Lesson 7</p>
+            <h3>Check your ads.txt file</h3>
+            <p>Check that the public ads.txt file lists the exact AdSense publisher entry.</p>
+            <ol class="steps">
+              <li>Open <code>/ads.txt</code> on your public domain. If the file is missing, use your host or existing ads.txt tool to create it with the entry from your AdSense account. The Quick Adsense helper checks an existing file.</li>
+              <li>Save your AdSense code in Quick Adsense. In WordPress admin, look for the Quick Adsense notice about missing publisher IDs. Compare each proposed entry with the exact line in AdSense, including the <code>pub-</code> prefix.</li>
+              <li>If the proposed entry matches and WordPress can write to the root file, choose <strong>CLICK HERE</strong> in the notice to apply it. If the proposal differs or the file is managed elsewhere, add the exact AdSense line through your host or ads.txt tool. Preserve the other providers’ entries.</li>
+              <li>Reload the public <code>/ads.txt</code> and verify it contains the exact entry. Allow time for AdSense to recrawl it.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/ads-txt.webp" width="1377" height="315" alt="The Quick Adsense admin notice shows a proposed google.com line with a sample pub- ID and a CLICK HERE link." loading="lazy" decoding="async">
+              <figcaption>Compare the proposed line with your account’s entry before you use CLICK HERE. The screenshot uses a sample ID. <a href="/assets/images/lessons/ads-txt.webp">Enlarge the ads.txt notice screenshot</a>.</figcaption>
+            </figure>
+            <p>With some Auto ads loader snippets, Quick Adsense can propose a line without the <code>pub-</code> prefix. Use the entry from AdSense whenever the notice differs. See <a href="https://support.google.com/adsense/answer/12171244">Google’s ads.txt troubleshooting guide</a>.</p>
+            <p class="related">PHP reference · <a href="/docs/api/files/includes-adsense.html#function_quick_adsense_adstxt_adsense_get_status">ads.txt status check</a></p>
+            <div class="exercise">
+              <p><strong>Try it.</strong> What should you do if the notice proposes an ID containing only digits?</p>
+              <details><summary>Check your answer</summary><p>Use the exact entry from your AdSense account. Its publisher ID includes pub-.</p></details>
+            </div>
+          </article>
+        </section>
+        <section class="course-module" aria-labelledby="module-7">
+          <h2 id="module-7">Targeting and measurement</h2>
+          <article class="lesson" id="targeting">
+            <p class="eyebrow">Lesson 8</p>
+            <h3>Target devices, visitors, and countries</h3>
+            <p>Hide one ad on desktop so you can compare the effect of a slot-level rule.</p>
+            <ol class="steps">
+              <li>In <strong>Quick Adsense → Ads on Post Body</strong>, go to your configured slot. Under <strong>Hide by Device Type</strong>, check <strong>Desktop</strong> and save. Confirm the slot has a placement on your test post.</li>
+              <li>Open the same public post on a desktop and a phone while signed out. Bypass the page cache on both requests. With this setting alone, the sample should be absent on desktop and present on the phone.</li>
+              <li>Clear the desktop rule before trying <strong>Hide by Visitor Source</strong>, <strong>Hide by Visitor Type</strong>, or <strong>Limit by Visitor Countries</strong>. For a simple source test, compare a direct visit with one that follows a link from another site.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/targeting.webp" width="620" height="903" alt="The Desktop checkbox is checked under Hide by Device Type for a post ad slot." loading="lazy" decoding="async">
+              <figcaption>Use the Desktop checkbox in the slot’s Hide by Device Type group. Other rule selections may differ on your site. <a href="/assets/images/lessons/targeting.webp">Enlarge the targeting controls screenshot</a>.</figcaption>
+            </figure>
+            <p class="related">PHP reference · <a href="/docs/api/files/includes-content.html#function_quick_adsense_advanced_postads_isactive">Per-slot eligibility</a></p>
+            <div class="exercise">
+              <p><strong>Try it.</strong> The rule works with caching bypassed. Why might both devices still see the same ads when caching is enabled?</p>
+              <details><summary>Check your answer</summary><p>Quick Adsense applies rules when WordPress renders a page. A shared page cache can serve the same rendered ad markup to different visitors.</p></details>
+            </div>
+          </article>
+          <article class="lesson" id="stats">
+            <p class="eyebrow">Lesson 9</p>
+            <h3>Read the local ad stats</h3>
+            <p>Turn on and read Quick Adsense’s local impression and click counts for one slot.</p>
+            <ol class="steps">
+              <li>Go to the sample slot under <strong>Ads on Post Body</strong>. In its <strong>Ad Stats</strong> settings, select <strong>Enable Stats</strong> and save.</li>
+              <li>Load the public practice post where the sample appears. If the site uses a page cache, open a fresh WordPress response for the test. Never click live ads to test statistics.</li>
+              <li>Return to the same slot and select <strong>View Stats</strong>. The chart shows impressions and clicks recorded over 30 days. Use the ad network’s own dashboard for earnings and billable activity.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/stats.webp" width="1440" height="969" alt="The Ads1 Performance Stats dialog displays separate Impressions and Clicks series over 30 days." loading="lazy" decoding="async">
+              <figcaption>View Stats opens the 30-day chart for the selected slot. The data shown is from the practice site. <a href="/assets/images/lessons/stats.webp">Enlarge the ad stats screenshot</a>.</figcaption>
+            </figure>
+            <p class="related">PHP reference · <a href="/docs/api/files/includes-content.html#function_quick_adsense_postads_update_impressions">Local impression counter</a></p>
+            <div class="exercise">
+              <p><strong>Try it.</strong> Why might your provider report different totals for the same day?</p>
+              <details><summary>Check your answer</summary><p>Quick Adsense keeps its own counters. A cached visit can bypass the PHP impression counter, and the provider applies its own counting rules.</p></details>
+            </div>
+          </article>
+        </section>
+        <section class="course-module" aria-labelledby="module-9">
+          <h2 id="module-9">Maintenance and troubleshooting</h2>
+          <article class="lesson" id="back-up">
+            <p class="eyebrow">Lesson 10</p>
+            <h3>Back up and restore settings</h3>
+            <p>Save a recovery point and use it to undo a settings change on staging.</p>
+            <ol class="steps">
+              <li>Open <strong>Quick Adsense → Tools</strong> and find <strong>Backups</strong>. Choose <strong>Create backup now</strong>. Find the new row by its timestamp and use <strong>Download JSON</strong> if you want a copy off the site.</li>
+              <li>Change one ad position. Return to Backups and choose <strong>Restore</strong> in the row for your earlier backup. If you want to recover where the widgets were assigned, check <strong>Also restore widget placements</strong> first. Confirm the restore when prompted. You need an administrator account with the unfiltered HTML capability to restore.</li>
+              <li>Check the ad on your practice post. Quick Adsense saves the current settings before restoring, and keeps the five most recent backups.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/back-up.webp" width="1377" height="912" alt="The Backups table shows dates, reasons, and versions, with Restore and Download JSON actions for each row." loading="lazy" decoding="async">
+              <figcaption>Use the date and reason to find the backup you want. Select Restore on that row or use Download JSON to keep a copy. <a href="/assets/images/lessons/back-up.webp">Enlarge the backups table screenshot</a>.</figcaption>
+            </figure>
+            <p class="related">PHP reference · <a href="/docs/api/classes/QuickAdsense-Snapshots.html">Snapshots</a></p>
+            <div class="exercise">
+              <p><strong>Try it.</strong> Which file should you use to transfer settings to another site?</p>
+              <details><summary>Check your answer</summary><p>Create a transfer file under Tools → Export. A JSON file downloaded from the Backups list is a record of that backup.</p></details>
+            </div>
+          </article>
+          <article class="lesson" id="migrate">
+            <p class="eyebrow">Lesson 11</p>
+            <h3>Move your setup to another site</h3>
+            <p>Export from one site and inspect the changes before importing on another.</p>
+            <ol class="steps">
+              <li>On the source site, go to <strong>Quick Adsense → Tools → Export</strong> and select <strong>Download export file</strong>. Include statistics only if you want them for your records. The file includes saved ad code, so keep it private.</li>
+              <li>On the destination site, go to <strong>Tools → Import</strong>, choose the JSON export, and select <strong>Upload and review</strong>. Compare <strong>Now</strong> with <strong>After import</strong> and read the report. Enable widget restoration only if the destination has compatible widget areas.</li>
+              <li>Choose <strong>Import these settings</strong>. Quick Adsense makes a backup before applying the import. Check a post, any sidebar placements, and your header and footer. Confirm that provider settings such as publisher IDs belong on the destination site.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/migrate.webp" width="1224" height="116" alt="The import preview shows max_ads_per_page changing from 3 in Now to 4 in After import." loading="lazy" decoding="async">
+              <figcaption>Compare the Now and After import columns. In this example, accepting the import changes the page limit from 3 to 4. <a href="/assets/images/lessons/migrate.webp">Enlarge the import comparison screenshot</a>.</figcaption>
+            </figure>
+            <p class="related">PHP reference · <a href="/docs/api/classes/QuickAdsense-ExportImport.html">Export and import</a></p>
+            <div class="exercise">
+              <p><strong>Try it.</strong> Does enabling Include ad statistics in the export transfer the counters?</p>
+              <details><summary>Check your answer</summary><p>The export can include statistics for your records. Import applies settings and any widget placements you select. It leaves the destination’s existing counters in place.</p></details>
+            </div>
+          </article>
+          <article class="lesson" id="troubleshoot">
+            <p class="eyebrow">Lesson 12</p>
+            <h3>Trace a missing ad</h3>
+            <p>Find out whether a missing ad comes from placement, eligibility, caching, or the provider.</p>
+            <ol class="steps">
+              <li>On staging, put plain HTML such as <code>&lt;div&gt;Sample ad placement&lt;/div&gt;</code> in the affected slot. Check the enabled page type under <strong>Settings → Appearance</strong> and the position or marker that points to the slot.</li>
+              <li>Check <strong>Settings → Adsense → Place up to … Ads on a page</strong>. Active Quick Adsense widgets can leave less room for post ads. Check the post for suppression markers and test the slot without targeting rules. Open the page while signed out.</li>
+              <li>Test after purging or bypassing the page cache. If the network’s snippet is already present in the page source but the ad is blank, check its delivery status, the browser console, and blockers.</li>
+            </ol>
+            <figure class="lesson-shot">
+              <img src="/assets/images/lessons/troubleshoot.webp" width="413" height="59" alt="The Place up to Ads on a page control is set to 4 in this example." loading="lazy" decoding="async">
+              <figcaption>Find this control under Settings → Adsense and compare the selected limit with your planned post and widget placements. <a href="/assets/images/lessons/troubleshoot.webp">Enlarge the ad limit screenshot</a>.</figcaption>
+            </figure>
+            <p class="related">PHP reference · <a href="/docs/api/files/includes-content.html#function_quick_adsense_postads_isactive">Post eligibility</a> · <a href="/docs/">PHP reference index</a></p>
+            <div class="exercise">
+              <p><strong>Try it.</strong> The sample ad appears but the network’s ad is blank. Where do you look next?</p>
+              <details><summary>Check your answer</summary><p>Check the provider’s delivery and approval status. Compare the expected snippet with what the page serves, and check for browser errors or blockers.</p></details>
+            </div>
+          </article>
+        </section>
+      </div>
+    </div>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

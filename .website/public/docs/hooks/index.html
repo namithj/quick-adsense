@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See the WordPress hooks Quick Adsense uses to render ads, load assets, and handle settings.">
+  <meta name="theme-color" content="#faf9f6">
+  <title>WordPress hooks · Quick Adsense</title>
+  <link rel="icon" href="/assets/images/icon-128x128.png">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+  <!-- site-header -->
+  <main id="main" tabindex="-1" class="wrap page">
+    <nav class="docs-nav" aria-label="Documentation">
+      <a href="/docs/">Docs overview</a>
+      <a href="/docs/api/">PHP reference</a>
+      <a href="/docs/hooks/" aria-current="page">WordPress hooks</a>
+    </nav>
+    <header class="page-intro">
+      <h1>WordPress hooks</h1>
+      <p class="lead">See where Quick Adsense runs during a WordPress request and what each callback does.</p>
+    </header>
+    <div class="reading-width">
+      <nav aria-label="On this page" class="docs-nav">
+        <a href="#rendering">Rendering and widgets</a>
+        <a href="#administration">Administration and storage</a>
+      </nav>
+      <section class="prose-section" aria-labelledby="rendering">
+        <h2 id="rendering">Rendering and widgets</h2>
+        <dl class="hook-list">
+          <dt id="the_content"><code>the_content</code> <span>Filter</span></dt>
+          <dd>Processes automatic positions and manual markers in post content. See <a href="/docs/api/files/includes-content.html">content rendering</a> and the <a href="/learn/markers/">marker lesson</a>.</dd>
+          <dt id="wp_head"><code>wp_head</code> <span>Action</span></dt>
+          <dd>Outputs the saved Header Embed Code when the theme runs the head hook. See the <a href="/learn/auto-ads/">site-wide scripts lesson</a>.</dd>
+          <dt id="wp_footer"><code>wp_footer</code> <span>Action</span></dt>
+          <dd>Outputs the saved Footer Embed Code when the theme runs the footer hook.</dd>
+          <dt id="widgets_init"><code>widgets_init</code> <span>Action</span></dt>
+          <dd>Registers a <a href="/docs/api/classes/QuickAdsenseAdWidget.html">Quick Adsense widget</a> for each populated sidebar ad slot.</dd>
+          <dt id="wp_enqueue_scripts"><code>wp_enqueue_scripts</code> <span>Action</span></dt>
+          <dd>Loads the front-end script that records eligible ad clicks. See the <a href="/learn/stats/">local stats lesson</a>.</dd>
+        </dl>
+      </section>
+      <section class="prose-section" aria-labelledby="administration">
+        <h2 id="administration">Administration and storage</h2>
+        <dl class="hook-list">
+          <dt id="init"><code>init</code> <span>Action</span></dt>
+          <dd>Initializes plugin defaults and runs <a href="/docs/api/classes/QuickAdsense-Migrations.html">settings migrations</a> when required.</dd>
+          <dt id="admin_menu"><code>admin_menu</code> <span>Action</span></dt>
+          <dd>Registers the settings and <a href="/docs/api/classes/QuickAdsense-Tools.html">Tools</a> screens in WordPress admin.</dd>
+          <dt id="admin_init"><code>admin_init</code> <span>Action</span></dt>
+          <dd>Registers the WordPress settings form and its <a href="/docs/api/files/includes-settings.html#function_quick_adsense_sanitize_settings">settings sanitizer</a>.</dd>
+          <dt id="admin_notices"><code>admin_notices</code> <span>Action</span></dt>
+          <dd>Checks an existing <code>ads.txt</code> file and can show an administrator notice about missing AdSense entries. See the <a href="/learn/ads-txt/">ads.txt lesson</a>.</dd>
+        </dl>
+      </section>
+      <p>These entries describe how Quick Adsense uses WordPress hooks in the current codebase. For WordPress callback signatures, see the <a href="https://developer.wordpress.org/reference/hooks/">WordPress hook reference</a>.</p>
+    </div>
+  </main>
+  <!-- site-footer -->
+</body>
+</html>

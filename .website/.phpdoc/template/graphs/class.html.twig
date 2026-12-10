@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Class hierarchy · Quick Adsense{% endblock %}
+{% block main_heading %}<h1>Class hierarchy</h1>{% endblock %}
+{% block content %}
+  <section>
+    <h2>PHP classes and inheritance</h2>
+    <ul class="reference-symbols">
+      {% for class in project.indexes.classes|sort((a, b) => a.name <=> b.name) %}
+        <li>
+          <a href="{{ link(class) }}"><code>{{ class.name }}</code></a>
+          {% if class.parent %}<p>Extends {{ class.parent|route('class:short') }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

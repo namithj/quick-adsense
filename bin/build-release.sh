@@ -49,10 +49,9 @@ while IFS= read -r relative_path; do
 	fi
 done < <( cd "${ROOT}" && find includes assets -type f | sort )
 
-# .wordpress-org/ holds the WordPress.org listing assets (banners, icons,
-# screenshots, Live Preview blueprint). It must not ship inside the plugin.
-if grep -q "^${PLUGIN_SLUG}/\.wordpress-org/" <<< "${ZIP_ENTRIES}"; then
-	echo ".wordpress-org leaked into the release zip — check .distignore." >&2
+# Listing assets and the standalone website are deployed separately.
+if grep -qE "^${PLUGIN_SLUG}/[.](wordpress-org|website)/" <<< "${ZIP_ENTRIES}"; then
+	echo "Listing assets or website files leaked into the release zip — check .distignore." >&2
 	exit 1
 fi
 

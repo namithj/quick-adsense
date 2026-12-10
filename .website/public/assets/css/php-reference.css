@@ -1,0 +1,156 @@
+@layer phpdoc, base, layout, components;
+@import url("/docs/api/css/normalize.css") layer(phpdoc);
+@import url("/docs/api/css/base.css") layer(phpdoc);
+@import url("/docs/api/css/template.css") layer(phpdoc);
+
+.php-reference {
+  --font-primary: var(--font-site);
+  --font-secondary: var(--font-site);
+  --font-monospace: ui-monospace, monospace;
+  --letter-spacing--primary: normal;
+  --primary-color: var(--accent);
+  --primary-color-darken: var(--focus);
+  --primary-color-darker: var(--link);
+  --primary-color-darkest: var(--ink);
+  --primary-color-lighten: var(--line);
+  --primary-color-lighter: var(--surface);
+  --text-color: var(--ink);
+  --link-color-primary: var(--link);
+  --sidebar-border-color: var(--line);
+  --title-text-color: var(--ink);
+  --button-text-color-primary: var(--ink);
+  --code-background-color: var(--surface);
+  --border-radius-base-size: .55rem;
+  --popover-background-color: var(--paper);
+}
+
+.php-reference .visually-hidden {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.reference-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .85rem 1.5rem; margin-bottom: 1.8rem; }
+.reference-toolbar .docs-nav { margin: 0; }
+.reference-toolbar .phpdocumentor-search { flex: 1 1 15rem; min-width: min(100%, 15rem); margin: 0 0 0 auto; }
+
+.reference-toolbar .phpdocumentor-search label {
+  border: 1px solid #807e73;
+  border-radius: 2rem;
+  background: var(--paper);
+  padding: .35rem .85rem;
+}
+.reference-toolbar .phpdocumentor-search label:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.reference-toolbar .phpdocumentor-search__icon { color: var(--muted); }
+.reference-toolbar .phpdocumentor-search__field { min-height: 2rem; padding: 0; border: 0; background: transparent; }
+
+.reference-intro { margin-bottom: 1.5rem; }
+.reference-intro h1, .phpdocumentor .phpdocumentor-content__title {
+  font-size: clamp(2.1rem, 5vw, 3.25rem);
+  overflow-wrap: anywhere;
+}
+.phpdocumentor .phpdocumentor-content__title { font-weight: 740; letter-spacing: -.035em; }
+
+.reference-layout { display: grid; gap: clamp(.7rem, 2.5vw, 2rem); }
+.reference-layout > .phpdocumentor-content { min-width: 0; width: 100%; }
+.reference-layout > .phpdocumentor-content > section:first-of-type { min-width: 0; width: 100%; }
+.reference-layout .phpdocumentor-content :is(h2, h3, h4, dt, dd, a, td) { overflow-wrap: anywhere; }
+.reference-layout .phpdocumentor-content :is(pre, .phpdocumentor-signature) { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.reference-layout .phpdocumentor-sidebar {
+  width: 100%;
+  background: var(--surface);
+  border: 0;
+  border-radius: 1.1rem;
+}
+.reference-layout .phpdocumentor-sidebar__menu-icon {
+  margin: 0;
+  border-radius: 2rem;
+  color: var(--ink);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.reference-layout .phpdocumentor-sidebar__menu-button:focus-visible + .phpdocumentor-sidebar__menu-icon {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.reference-layout .phpdocumentor-sidebar__category { margin: 1rem; }
+.reference-layout .phpdocumentor-sidebar__category-header {
+  margin: 0 0 .35rem;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 750;
+  letter-spacing: normal;
+}
+.reference-layout :is(.phpdocumentor-sidebar__root-package, .phpdocumentor-sidebar__root-namespace) {
+  margin-block: 0;
+  font-size: .95rem;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.reference-layout .phpdocumentor-on-this-page__content a { font-size: .875rem; }
+.phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry::before {
+  background: var(--accent);
+  color: var(--ink);
+}
+.phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-function::before { content: "F"; }
+.reference-layout .phpdocumentor-sidebar__category a:hover { text-decoration: underline; }
+.reference-layout .phpdocumentor-sidebar li { white-space: normal; overflow-wrap: anywhere; }
+.phpdocumentor .phpdocumentor-sidebar a { transition: none; }
+.phpdocumentor .phpdocumentor-sidebar a:hover { padding-left: 0; }
+
+.phpdocumentor .phpdocumentor-element .phpdocumentor-element {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+  padding: clamp(.8rem, 2.25vw, 1.5rem);
+}
+.phpdocumentor .phpdocumentor-element__name { font-weight: 700; line-height: 1.2; word-break: normal; }
+.phpdocumentor .phpdocumentor-element__package { font-size: .95rem; font-weight: 400; letter-spacing: normal; }
+.phpdocumentor .phpdocumentor-summary { font-style: normal; color: var(--muted); }
+.phpdocumentor .headerlink { margin-inline-start: .35em; font-size: .8em; }
+.phpdocumentor :is(.headerlink:focus-visible, .phpdocumentor-search__field:focus-visible) { outline-color: var(--focus); }
+
+.reference-symbols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.reference-symbols a { display: block; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--paper); }
+
+@media (max-width: 47.99rem) {
+  .reference-layout .phpdocumentor-sidebar__menu-icon { display: block; }
+  .reference-layout .phpdocumentor-sidebar__menu-button:not(:checked) ~ .phpdocumentor-sidebar { visibility: hidden; max-height: 0; }
+  .reference-layout .phpdocumentor-sidebar__menu-button:checked ~ .phpdocumentor-sidebar { padding: .3rem; }
+  .reference-toolbar .phpdocumentor-search { margin-left: 0; }
+}
+@media (min-width: 48rem) {
+  .reference-layout { grid-template-columns: minmax(10rem, .25fr) minmax(0, 1fr); align-items: start; }
+  .reference-layout .phpdocumentor-sidebar { max-height: none; }
+  .reference-layout :is(.phpdocumentor-sidebar__menu-button, .phpdocumentor-sidebar__menu-icon) { display: none; }
+}
+
+.phpdocumentor .phpdocumentor-element-found-in__line { color: var(--muted); }
+.phpdocumentor .phpdocumentor-element__package { opacity: 1; }
+.phpdocumentor .phpdocumentor-element__package a { color: var(--link); }
+.reference-types { list-style: none; padding: 0; }
+.reference-types p { flex-basis: 100%; margin: 0; color: var(--muted); }
+.reference-results {
+  max-width: 54rem;
+  margin: 0 0 1.65rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--paper);
+}
+.phpdocumentor .reference-results h2 { margin: 0 0 .55rem; font-size: 1.35rem; }
+.reference-results ul { margin: 0; padding-inline-start: 1.25rem; }
+.reference-results a { display: inline-block; min-height: 1.65rem; overflow-wrap: anywhere; }
+.phpdocumentor-search__field::placeholder { color: var(--muted); opacity: 1; }

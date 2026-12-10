@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block main_heading %}
+  <header class="reference-intro">
+    <h1>PHP reference</h1>
+    <p class="lead">Browse the classes, functions, and constants in Quick Adsense.</p>
+  </header>
+{% endblock %}
+
+{% block content %}
+  <section>
+    <h2>Classes</h2>
+    <ul class="reference-symbols">
+      {% for class in project.indexes.classes|sort((a, b) => a.name <=> b.name) %}
+        <li><a href="{{ link(class) }}"><code>{{ class.name }}</code></a></li>
+      {% endfor %}
+    </ul>
+
+    <h2>Functions and constants</h2>
+    {% set node = project.namespace %}
+    {{ include('components/table-of-contents.html.twig', { 'node': node }) }}
+    {{ include('components/constants.html.twig', { 'node': node }) }}
+    {{ include('components/functions.html.twig', { 'node': node }) }}
+  </section>
+{% endblock %}
